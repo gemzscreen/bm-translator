@@ -6,8 +6,9 @@
 <title>BM Translator - Bahasa Brunei</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' https://api.mymemory.translated.net; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#22313F">
-<meta name="description" content="Offline Malay / Brunei Malay to English translator, scanner and phrasebook for site and office work.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Offline Malay / Brunei Malay to English translator, sign gallery, daily practice, scanner and phrasebook.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,153 +16,227 @@
 <meta name="apple-mobile-web-app-title" content="BM Translator">
 <style>
 :root{
-  --navy:#22313F; --navy2:#2E4256; --yel:#F7E017; --ink:#1F2328; --mute:#5B6168; --bg:#F5F3EC;
-  --card:#FFFFFF; --line:#E2DED0; --soft:#F4F1E4; --red:#B3261E; --redbg:#FBEDEC; --green:#2E7D32; --greenbg:#E8F3E9;
-  --r:14px; --tab:64px;
+  color-scheme:light dark;
+  --bg:#fff; --ink:#141414; --mute:#555; --line:#d9d9d9; --edge:#141414; --card:#fff; --soft:#f1f1f1;
+  --y:#ffc60b; --k:#141414; --b:#0a4ea2; --link:#0a4ea2; --red:#b3261e; --redbg:#fbedec; --green:#1f6e2a; --greenbg:#e8f3e9; --notebg:#fff3c4;
+  --r:14px; --tab:62px;
+  --heavy:"Arial Black","Roboto Black",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111; --ink:#f4f4f4; --mute:#b5b5b5; --line:#3a3a3a; --edge:#8a8a8a; --card:#1b1b1b; --soft:#242424;
+  --link:#8bbcff; --red:#ff9a90; --redbg:#3a1c1a; --green:#8fd69a; --greenbg:#1c3320; --notebg:#3a3110;
+}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;border-bottom:4px solid var(--yel);display:flex;align-items:center;gap:10px}
-header .logo{width:34px;height:34px;border-radius:9px;background:var(--yel);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:-.5px}
-header h1{font-size:17px;margin:0;line-height:1.1}
-header small{display:block;font-size:12px;opacity:.75;font-weight:400}
-header .sp{flex:1}
-.pill{font-size:12px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.12);display:flex;align-items:center;gap:6px;white-space:nowrap}
-.pill i{width:8px;height:8px;border-radius:50%;background:#7CD992;display:inline-block}
-.pill.off i{background:#F2A33A}
-#installBtn{display:none;background:var(--yel);color:var(--navy);border:0;border-radius:99px;padding:6px 11px;font-weight:700;font-size:13px}
-main{max-width:760px;margin:0 auto;padding:14px 14px calc(var(--tab) + 24px + env(safe-area-inset-bottom))}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
+header h1{font-size:21px;font-weight:900;margin:0;line-height:1.15;flex:1;min-width:0;letter-spacing:-.01em}
+.ver{border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;padding:8px 4px}
+.hbtn{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;flex:none;margin:-4px -8px -4px 0;border-radius:12px}
+#backBtn{margin:-4px 0 -4px -12px}
+.hbtn svg{width:25px;height:25px}
+.pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--y);color:var(--k);display:none}
+.pill.off{display:block}
+#installBtn{display:none;background:var(--y);color:var(--k);border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:6px 16px calc(var(--tab) + 24px + env(safe-area-inset-bottom))}
 section.view{display:none}
 section.view.on{display:block}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--mute);font-weight:600}
-nav button svg{width:23px;height:23px}
-nav button.on{color:var(--navy)}
-nav button.on svg{stroke:var(--navy)}
-nav button.on::before{content:"";position:absolute;top:0;width:36px;height:3px;background:var(--yel);border-radius:0 0 3px 3px}
-nav button{position:relative}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav>div{display:flex;max-width:760px;margin:0 auto}
+nav button{flex:1;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mute);font-weight:600}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--link);font-weight:900}
+.card{margin:0 0 24px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dirbar{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px;margin-bottom:10px}
-.dirbar span{flex:1;text-align:center;font-weight:700;font-size:15px}
-.swap{border:0;background:var(--yel);color:var(--navy);width:44px;height:40px;border-radius:10px;display:grid;place-items:center}
-textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;resize:vertical;min-height:96px;font-size:17px;outline:none}
-textarea:focus,input:focus,select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(34,49,63,.12)}
-input[type=text],input[type=email],input[type=search],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;outline:none}
-.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;min-height:42px}
-.btn svg{width:18px;height:18px}
-.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
-.btn.yel{background:var(--yel);color:var(--navy);border-color:var(--yel)}
-.btn.rec{background:var(--red);color:#fff;border-color:var(--red)}
+.top{align-items:flex-start;flex-wrap:nowrap}
+.box{border:2px solid var(--edge);border-radius:var(--r);background:var(--card);padding:4px 4px 4px 0;display:flex;align-items:flex-start}
+.box:focus-within{border-color:var(--link)}
+.box textarea{border:0;background:none;box-shadow:none;min-height:86px;font-size:19px;outline:none;padding:10px 4px 8px 14px;resize:none}
+.dirbar{display:flex;align-items:center;gap:10px;margin:10px 0 16px;font-weight:800}
+.box textarea.fit{min-height:52px}
+.swap{border:0;background:var(--y);color:var(--k);width:46px;height:40px;border-radius:10px;display:grid;place-items:center}
+.swap svg{width:22px;height:22px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 22px}
+.big3 button{background:var(--b);color:#fff;border:0;border-radius:var(--r);font-weight:800;font-size:16px;padding:14px 4px 12px;display:block}
+.big3 svg{display:block;margin:0 auto 5px;width:32px;height:32px}
+.big3 .rec{background:#b3261e}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);resize:vertical;min-height:96px;font-size:17px}
+input[type=text],input[type=email],input[type=search],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
+input[type=search]{border-color:var(--edge)}
+input[type=range]{accent-color:var(--link)}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;min-height:46px;text-decoration:none;color:var(--ink);cursor:pointer}
+.btn svg{width:20px;height:20px}
+.btn.pri{background:var(--b);color:#fff;border-color:var(--b)}
+.btn.yel{background:var(--y);color:var(--k);border-color:var(--y)}
 .btn:disabled{opacity:.5}
-.btn.sm{min-height:34px;padding:6px 10px;font-size:13px}
-.icon{border:0;background:var(--soft);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
-.icon svg{width:19px;height:19px}
+.btn.sm{min-height:38px;padding:5px 11px;font-size:14px}
+.btn.wide{width:100%;justify-content:center}
+.icon{border:0;background:var(--soft);color:var(--ink);width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex:none}
+.icon svg{width:21px;height:21px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.lbl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
-.big{font-size:21px;font-weight:700;line-height:1.3;margin:2px 0 4px}
-.match{border-left:5px solid var(--yel)}
-.rough{font-size:18px;font-weight:600}
-.mute{color:var(--mute);font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chip{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:5px 9px;text-align:left;line-height:1.2}
-.chip b{display:block;font-size:15px}
-.chip small{font-size:12px;color:var(--mute)}
-.chip.unk{background:var(--redbg);border-color:#EBC3BF}
+svg.sg{stroke:none;display:block;font-family:Arial,Roboto,sans-serif}
+.lbl{font-size:17px;font-weight:900;margin:0 0 8px;line-height:1.25}
+.big{font-size:25px;font-weight:900;line-height:1.2;margin:2px 0 6px}
+.rough{font-size:21px;font-weight:800;line-height:1.3}
+.mute{color:var(--mute);font-size:15px}
+.plate{background:var(--y);color:var(--k);border:3px solid var(--k);box-shadow:0 0 0 2px var(--y);border-radius:11px;text-align:center;font-family:var(--heavy);font-weight:900;line-height:1.15;padding:18px 10px;margin:4px 2px 14px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:2px solid transparent;background:var(--soft);border-radius:10px;padding:6px 10px;text-align:left;line-height:1.25}
+.chip b{display:block;font-size:16px}
+.chip small{font-size:13px;color:var(--mute)}
+.chip.unk{background:var(--redbg)}
 .chip.unk b{color:var(--red)}
-.chip.sel{outline:2px solid var(--navy)}
-.info{margin-top:10px;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.chip.sel{border-color:var(--link)}
+.info{margin-top:12px;background:var(--soft);border-radius:12px;padding:12px;font-size:15px}
 .info ul{margin:6px 0 0;padding-left:18px}
-.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#E6ECF2;color:var(--navy);margin:2px 4px 2px 0}
-.tag.br{background:#FFF6B8;color:#6B5B00}
-.tag.dict{background:#ECE9F6;color:#4A3F7A}
-.note{background:#FFF8D6;border:1px solid #EFDD82;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}
-.where{font-size:14px;color:var(--mute);margin-top:4px}
-.exm{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
-.exm .icon{background:#fff}
-.tag.mine{background:var(--greenbg);color:var(--green)}
-.list .it{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
-.list .it:first-child{border-top:0}
-.it .tx{flex:1;min-width:0}
-.it .ms{font-weight:700;font-size:16px}
-.it .en{font-size:15px}
-.it .nt{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin:3px 10px 0 0}
+.tag.br,.tag.mine{font-weight:700;color:var(--ink)}
+.where{font-size:15px;color:var(--mute);margin-top:4px}
+.exm{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px;margin-top:10px;font-size:15px}
+.exm .icon{background:var(--bg)}
+.list .it{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.list .it:last-child{border-bottom:1px solid var(--line)}
+button.it{width:100%;background:none;border-width:1px 0 0;border-style:solid;border-color:var(--line);text-align:left;color:var(--ink)}
+.it .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.it .ms{font-weight:800;font-size:17px}
+.it .en{font-size:16px}
+.it .nt{font-size:14px;color:var(--mute)}
 .it .acts{display:flex;gap:6px}
-.star.on{color:#C9A400}
-.star.on svg{fill:#F7E017;stroke:#B38F00}
-.catbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.it svg.sg{width:52px;height:52px;flex:none}
+.star.on svg{fill:var(--y)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 24px}
+.tile{border:0;background:var(--soft);border-radius:var(--r);padding:12px;text-align:left;min-height:68px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink);font-weight:800;line-height:1.2}
+.tile small{font-weight:400;color:var(--mute);font-size:14px}
+.tile.y{background:var(--y);color:var(--k)}.tile.y small{color:var(--k)}
+.tile.w{grid-column:1/-1}
+#pcNext{scroll-margin-bottom:96px}
+.catbar{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 6px;padding:2px 16px 8px;scrollbar-width:none}
 .catbar::-webkit-scrollbar{display:none}
-.catbar button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
-.catbar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 4px}
-.prog i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}
+.catbar button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.catbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 12px;margin:6px 0 28px}
+.signs button{border:0;background:none;padding:0;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.signs svg{width:112px;height:112px;margin:0 auto 6px}
+.signs b{display:block;font-size:16px;font-weight:800}.signs span{font-size:15px;color:var(--mute)}
+.sod{width:100%;border:3px solid var(--k);box-shadow:0 0 0 2px var(--y);margin:2px;width:calc(100% - 4px);background:var(--y);color:var(--k);border-radius:11px;padding:12px;display:flex;gap:14px;align-items:center;text-align:left}
+.sod svg{width:92px;height:92px;flex:none}
+.sod b{display:block;font-family:var(--heavy);font-size:20px;line-height:1.1;margin-bottom:5px;overflow-wrap:anywhere}
+.sod span{display:block;font-size:16px}
+.sgbig{width:min(62vw,250px);height:auto;margin:4px auto 14px}
+.meter{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:2px 0 22px}.meter i{display:block;height:100%;background:var(--link);transition:width .25s}
+.opt{display:block;width:100%;border:2px solid var(--line);background:var(--card);border-radius:13px;padding:13px 14px;margin-top:10px;font-weight:700;font-size:17px;text-align:left;min-height:54px}
+.opt.ok{border-color:var(--k);background:var(--y);color:var(--k)}
+.opt.bad{border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default}.opt:disabled:not(.ok):not(.bad){color:var(--mute)}
+.jw{font-family:"Noto Naskh Arabic","Geeza Pro","Scheherazade New","Noto Sans Arabic","Traditional Arabic",Tahoma,"DejaVu Sans",serif;direction:rtl;unicode-bidi:isolate;line-height:1.6}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;direction:rtl;margin:0 0 24px}
+.letters div{direction:ltr;background:var(--soft);border-radius:12px;padding:6px 8px 10px;text-align:center;line-height:1.25}
+.letters .jw{display:block;font-size:36px;line-height:1.55}
+.letters .f{display:block;font-size:19px;color:var(--mute)}
+.letters b{display:block}.letters small{font-size:13px;color:var(--mute);display:block}
+.letters .m{background:var(--y);color:var(--k)}.letters .m .f,.letters .m small{color:var(--k)}
+.it .jw{font-size:27px;font-weight:700;flex:none;max-width:50%;text-align:right}
+#showView{position:fixed;inset:0;z-index:70;background:var(--y);color:var(--k);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+#showView .row{justify-content:space-between}
+#showBig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--heavy);font-weight:900;line-height:1.12;overflow:auto}
+#showBig span{max-width:100%}
+#showEn{text-align:center;font-size:17px;margin:12px 0 14px}
+#showView .btn{background:var(--k);border-color:var(--k);color:#fff;font-size:18px;min-height:56px;justify-content:center;flex:1}
+#showView .btn.x{flex:none}
+.prog{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.prog i{display:block;height:100%;width:0;background:var(--link);transition:width .2s}
 #cropCv{display:block;margin:0 auto;max-width:100%;max-height:440px;width:auto;height:auto;border-radius:10px;touch-action:none;cursor:crosshair;background:var(--soft)}
-.raw{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px;font-size:13px;color:var(--mute);margin:8px 0 10px;max-height:200px;overflow:auto}
-.linkbtn{border:0;background:none;color:var(--navy);font-weight:700;text-decoration:underline;padding:0;font-size:inherit}
-.ok{color:var(--green);font-weight:700}
-.warn{background:#FFF8D6;border:1px solid #EFDD82;border-radius:10px;padding:10px 12px;font-size:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.field{margin-bottom:10px}
-.field label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
-#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.raw{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px;font-size:14px;color:var(--mute);margin:8px 0 10px;max-height:200px;overflow:auto}
+.linkbtn{border:0;background:none;color:var(--link);font-weight:700;text-decoration:underline;padding:0;font-size:inherit}
+.ok,.ok-line{color:var(--green);font-weight:700}
+.warn{background:var(--notebg);border-radius:12px;padding:10px 12px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:80;width:max-content;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .hist .it{cursor:pointer}
-a{color:var(--navy);font-weight:600}
-.live{font-style:italic;color:var(--mute);min-height:20px;font-size:14px;margin-top:6px}
-.empty{text-align:center;color:var(--mute);padding:18px 6px}
-.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-.foot{font-size:12.5px;color:var(--mute);text-align:center;margin-top:14px}
-.ver{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:0 7px;font-size:11px;font-weight:700;line-height:17px;vertical-align:1px}
-footer.brand{text-align:center;font-size:12.5px;color:var(--mute);margin:18px 0 4px}
-footer.brand a{color:var(--navy)}
-.modal{position:fixed;inset:0;z-index:60;background:rgba(20,28,36,.55);display:flex;align-items:flex-end;justify-content:center}
-.modal .sheet{background:#fff;width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+a{color:var(--link);font-weight:700}
+.live{color:var(--mute);font-size:15px;margin:8px 0 0}
+.live:empty{display:none}
+.empty{color:var(--mute);padding:14px 0}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.foot{font-size:14px;color:var(--mute);margin-top:14px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:var(--bg);width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 @media (min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:18px}}
-.vers h3{font-size:15px;margin:14px 0 4px}.vers h3 span{font-weight:400;color:var(--mute);font-size:13px}
-.vers ul{margin:0;padding-left:18px;font-size:14px}.vers li{margin:3px 0}
-.ok-line{color:var(--green);font-weight:600}
+.vers h3{font-size:16px;margin:16px 0 4px}.vers h3 span{font-weight:400;color:var(--mute);font-size:14px}
+.vers ul{margin:0;padding-left:18px;font-size:15px}.vers li{margin:4px 0}
 .hide{display:none!important}
-@media (min-width:700px){textarea{min-height:120px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">BM</div>
-  <div><h1>BM Translator<small>Bahasa Brunei &middot; English &middot; <button id="btnVer" class="ver" title="What's new">v1.2.0</button></small></h1></div>
-  <div class="sp"></div>
+  <button class="hbtn hide" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <h1 id="title">BM Translator</h1>
   <button id="installBtn">Install</button>
-  <div id="net" class="pill"><i></i><span>Online</span></div>
+  <div id="net" class="pill">Offline</div>
+  <button id="btnVer" class="ver" title="What's new">v1.3.0</button>
+  <button class="hbtn" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main>
 <!-- TRANSLATE -->
 <section class="view on" id="v-translate">
-  <div class="dirbar">
+  <div class="box"><textarea id="src" rows="3" placeholder="Type Malay or English" aria-label="Text to translate"></textarea>
+    <button class="linkbtn" id="pasteBtn" style="padding:14px 12px;text-decoration:none">Paste</button>
+    <button class="hbtn hide" id="clearBtn" aria-label="Clear the text" style="margin:0"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="live" id="liveVoice" aria-live="polite"></div>
+  <div class="dirbar hide" id="dirRow">
     <span id="dirFrom">Malay</span>
     <button class="swap" id="swapBtn" aria-label="Swap languages"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg></button>
     <span id="dirTo">English</span>
   </div>
-  <textarea id="src" rows="3" placeholder="Type or paste Malay text..."></textarea>
-  <div class="live" id="liveVoice"></div>
-  <div class="row" style="margin-top:6px">
-    <button class="btn" id="micBtn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>Speak</span></button>
-    <button class="btn" id="sayBtn"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Listen</button>
-    <button class="btn" id="pasteBtn">Paste</button>
-    <button class="btn" id="clearBtn">Clear</button>
+  <div id="result"></div>
+  <div id="home">
+    <div class="big3">
+      <button id="camBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+      <button id="micBtn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>Speak</span></button>
+      <button id="signBtn"><svg viewBox="0 0 24 24"><path d="M12 3 21 18H3zM12 18v4"/></svg>Signs</button>
+    </div>
+    <div class="card"><p class="lbl">Sign of the day</p><div id="sod"></div></div>
+    <div class="card hist" id="histCard">
+      <div class="row" style="justify-content:space-between"><p class="lbl" style="margin:0">Recent</p><button class="linkbtn" id="histClear" style="padding:8px 0">Clear</button></div>
+      <div class="list" id="histList"></div>
+    </div>
   </div>
-  <div id="result" style="margin-top:12px"></div>
-  <div class="card hist" id="histCard">
-    <div class="row" style="justify-content:space-between"><p class="lbl" style="margin:0">Recent</p><button class="btn sm" id="histClear">Clear</button></div>
-    <div class="list" id="histList"></div>
-  </div>
+</section>
+
+<!-- SIGNS -->
+<section class="view" id="v-signs">
+  <input type="search" id="sgSearch" placeholder="Search signs" aria-label="Search signs">
+  <div class="catbar" id="sgBar"></div>
+  <div id="sgList"></div>
+  <p class="foot">Simplified drawings, not the official artwork.</p>
+</section>
+<section class="view" id="v-sign"></section>
+
+<!-- PRACTICE -->
+<section class="view" id="v-practice"></section>
+
+<!-- JAWI -->
+<section class="view" id="v-jawi">
+  <p class="mute" style="margin-top:0">Jawi is Malay written with Arabic letters. Read it from right to left. Short words often leave out vowels, so <span class="jw">جالن</span> is j-a-l-n, <b>jalan</b>.</p>
+  <input type="search" id="jwSearch" placeholder="Search in Jawi, Malay or English" aria-label="Search Jawi words">
+  <div id="jwWords" style="margin-top:16px"></div>
+  <p class="lbl">The 37 letters</p>
+  <p class="mute" style="margin-top:0">Yellow letters exist only in Jawi, not in Arabic. The small line shows the shape at the start, middle and end of a word.</p>
+  <div class="letters" id="jwLetters"></div>
+  <p class="foot">Older signs may spell a word a little differently.</p>
 </section>
 
 <!-- SCAN -->
 <section class="view" id="v-scan">
   <div class="card">
-    <p class="lbl">Scan text from a photo</p>
-    <p class="mute" style="margin-top:0">Signs, letters, labels, delivery orders, drawings. The text is read on your phone, and it works offline once the scanner is downloaded.</p>
+        <p class="mute" style="margin-top:0">Signs, letters, labels, delivery orders, drawings. The text is read on your phone, and it works offline once the scanner is downloaded.</p>
     <div class="row">
       <label class="btn pri"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo<input id="camIn" type="file" accept="image/*" capture="environment" hidden></label>
       <label class="btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>Choose image<input id="imgIn" type="file" accept="image/*" hidden></label>
@@ -207,10 +282,10 @@ footer.brand a{color:var(--navy)}
 
 <!-- PHRASES -->
 <section class="view" id="v-phrases">
-  <input type="search" id="pbSearch" placeholder="Search Malay or English (e.g. awas, beam, parking)">
-  <div class="catbar" id="catBar" style="margin-top:10px"></div>
-  <div class="card list" id="pbList"></div>
-  <div style="text-align:center"><button class="btn hide" id="pbMore">Show more</button></div>
+  <input type="search" id="pbSearch" placeholder="Search words and phrases" aria-label="Search words and phrases">
+  <div id="pbTiles" style="margin-top:18px"></div>
+  <div class="list" id="pbList" style="margin-top:14px"></div>
+  <button class="btn wide hide" id="pbMore" style="margin-top:14px">Show more</button>
 </section>
 
 <!-- MY WORDS -->
@@ -277,9 +352,8 @@ footer.brand a{color:var(--navy)}
     <div class="row"><button class="btn" id="clrHist">Clear recent translations</button></div>
     <p class="mute" id="storeInfo"></p>
   </div>
-  <p class="foot">BM Translator v<span id="ver"></span> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
+  <p class="foot"><b id="brandVer">v1.3.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
 </section>
-  <footer class="brand">BM Translator <b id="brandVer">v1.2.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a></footer>
 </main>
 <div id="verModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="verTitle">
   <div class="sheet">
@@ -289,19 +363,27 @@ footer.brand a{color:var(--navy)}
   </div>
 </div>
 
-<nav id="tabs">
+<nav id="tabs"><div>
   <button data-v="translate" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h9"/><path d="M8.5 3v2"/><path d="M11 5c-1 4-4 7-7 8"/><path d="M6 9c1.5 2 3.5 3.5 6 4"/><path d="m13 21 4-9 4 9"/><path d="M14.5 18h5"/></svg>Translate</button>
-  <button data-v="scan"><svg viewBox="0 0 24 24"><path d="M3 7V4h3"/><path d="M18 4h3v3"/><path d="M21 17v3h-3"/><path d="M6 20H3v-3"/><path d="M7 9h10"/><path d="M7 12h10"/><path d="M7 15h6"/></svg>Scan</button>
+  <button data-v="signs"><svg viewBox="0 0 24 24"><path d="M12 3 21 18H3zM12 18v4"/></svg>Signs</button>
+  <button data-v="practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.2 9.5"/></svg>Practice</button>
   <button data-v="phrases"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8"/><path d="M8 13h6"/></svg>Phrases</button>
-  <button data-v="mine"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>My words</button>
-  <button data-v="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
-</nav>
+</div></nav>
+<div id="showView" class="hide" role="dialog" aria-modal="true" aria-label="Show to someone">
+  <div id="showBig"><span></span></div>
+  <div id="showEn"></div>
+  <div class="row" style="flex-wrap:nowrap"><button class="btn" id="showPlay"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>Play</button><button class="btn x" id="showClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+</div>
 <div id="toast"></div>
 
 <script src="data.js"></script>
 <script src="dict.js"></script>
 <script src="engine.js"></script>
 <script src="version.js"></script>
+<script src="signs.js"></script>
+<script src="jawi.js"></script>
+<script src="practice.js"></script>
 <script src="app.js"></script>
+<script src="screens.js"></script>
 </body>
 </html>

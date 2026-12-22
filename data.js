@@ -467,6 +467,7 @@ timur|east
 barat|west
 #build
 tapak|site / footing
+pejabat tapak|site office
 tapak bina|construction site
 bangunan|building
 asas|foundation
@@ -645,6 +646,11 @@ kawasan pembinaan|construction area
 pintu kecemasan|emergency exit
 kecemasan|emergency
 titik berkumpul|assembly point
+tempat berkumpul|assembly point
+pelindung telinga|ear protection
+beban tergantung|suspended load
+batu atau alat jatuh|falling objects
+ikut kiri|keep left
 alat pemadam api|fire extinguisher
 pertolongan cemas|first aid
 voltan tinggi|high voltage

@@ -21,12 +21,14 @@ jobs:
         run: node scripts/version.mjs check
       - name: Engine + scanner tests
         run: node test/t_engine.js
+      - name: Sign, Jawi and practice tests
+        run: node test/t_practice.js
       - name: App change needs a new version
         if: github.event_name == 'pull_request'
         run: |
           V=$(cat VERSION | tr -d '[:space:]')
           git fetch --tags --quiet
-          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- index.html app.js engine.js data.js dict.js version.js sw.js manifest.webmanifest ocr/ icons/ || true)
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- index.html app.js engine.js data.js dict.js signs.js jawi.js practice.js screens.js version.js sw.js manifest.webmanifest ocr/ icons/ || true)
           if [ -n "$CHANGED" ] && git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
             echo "::error::These files changed but v$V is already released: $CHANGED"
             echo "Run: node scripts/version.mjs bump x.y.z, add the CHANGELOG entry in version.js, then node scripts/version.mjs changelog"

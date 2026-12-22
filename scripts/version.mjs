@@ -51,10 +51,10 @@ else if (cmd === 'check') {
   if (btnVersion() !== v) errs.push(`index.html version button shows v${btnVersion()}, VERSION is ${v}`);
   if (swVersion() !== v) errs.push(`sw.js cache version is ${swVersion()}, VERSION is ${v} (phones would not get the update)`);
   if (entries.length && (!fs.existsSync(path.join(root, 'CHANGELOG.md')) || rd('CHANGELOG.md') !== changelogMd(entries))) errs.push('CHANGELOG.md is out of date — run: node scripts/version.mjs changelog');
-  const sw = rd('sw.js'); for (const f of ['index.html', 'app.js', 'engine.js', 'data.js', 'dict.js', 'version.js']) if (!sw.includes(`"${f}"`)) errs.push(`sw.js does not cache ${f} (needed offline)`);
+  const sw = rd('sw.js'); for (const f of ['index.html', 'app.js', 'engine.js', 'data.js', 'dict.js', 'signs.js', 'jawi.js', 'practice.js', 'screens.js', 'version.js']) if (!sw.includes(`"${f}"`)) errs.push(`sw.js does not cache ${f} (needed offline)`);
   if (!/Content-Security-Policy/.test(rd('index.html'))) errs.push('index.html lost its Content-Security-Policy');
   if (/<script>(?!\s*<\/script>)/.test(rd('index.html'))) errs.push('inline <script> in index.html is blocked by the security policy - put code in app.js');
-  const files = ['app.js', 'engine.js', 'data.js', 'dict.js', 'version.js', 'sw.js'];
+  const files = ['app.js', 'engine.js', 'data.js', 'dict.js', 'signs.js', 'jawi.js', 'practice.js', 'screens.js', 'version.js', 'sw.js'];
   for (const f of files) { try { execFileSync(process.execPath, ['--check', path.join(root, f)], { stdio: 'pipe' }); } catch (e) { errs.push('Syntax error in ' + f + ': ' + String(e.stderr).split('\n').slice(0, 4).join(' ')); } }
   if (errs.length) { console.error('Version / build check FAILED:\n - ' + errs.join('\n - ')); process.exit(1); }
   console.log(`OK: v${v} — version.js, index.html, sw.js, changelog, CHANGELOG.md; ${files.length} scripts pass the syntax check`);
