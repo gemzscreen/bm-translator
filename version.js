@@ -2,8 +2,20 @@
    VERSION (file) is the single source of truth; keep APP.version, the first CHANGELOG entry,
    the version button in index.html and sw.js in step with:  node scripts/version.mjs bump x.y.z
    then add the new entry at the top of CHANGELOG, run  node scripts/version.mjs changelog  and  check. */
-var APP = { name: 'BM Translator', version: '1.2.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
+var APP = { name: 'BM Translator', version: '1.3.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
 var CHANGELOG = [
+  { v:'1.3.0', date:'22 Dec 2026', items:[
+    'New look: white, black and sign yellow, with larger text and buttons that are easier to read in sunlight. A dark version follows your phone\'s setting.',
+    'Four tabs: Translate, Signs, Practice and Phrases. Camera, Speak and Signs are large buttons on the first screen. Settings is the gear at the top. My words is under Phrases.',
+    'Sign gallery: 92 road, site and building signs as drawings. Tap one for the meaning, what to do, where you see it and the words inside it. Works offline.',
+    'Practice: five words a day from signs, site and office. Words you looked up come first, missed words come back the next day, and known words come back less and less often.',
+    'Show to someone: Malay text full screen in large letters with a Play button.',
+    'Jawi reading help: the 37 letters with their shapes, and 54 common words on Brunei signboards, searchable in Jawi, Malay or English.',
+    'A word now opens on a sign plate, with its meaning, where you see it, an example and drawings of the signs that use it.',
+    'Phrase groups are tiles, so all 42 groups can be seen without scrolling sideways.',
+    'The phone\'s Back button closes pages inside the app.',
+    'New app icon in the same style.'
+  ]},
   { v:'1.2.0', date:'22 Dec 2026', items:[
     'Road signs and public notices: Awas, Perlahan, Beri laluan, Kurangkan laju, Lencongan, Dilarang meletak kenderaan and about 300 more, with a note on where you see them.',
     'Built-in Brunei list grown from 929 to about 3,500 words and phrases: food, body and health, home, places, animals, weather, feelings, religion and royal terms, Brunei Malay, more site, tender and letter wording.',
