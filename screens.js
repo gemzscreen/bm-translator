@@ -86,7 +86,7 @@
   var st = Object.assign({ cards: {}, days: [], extra: {}, now: null }, A.store.get("prac", {})), q = null, chosen = -1;
   function save() { A.store.set("prac", st); }
   function items() {
-    var list = P.pool(A.builtIn.concat(A.mine().map(function (m) { return Object.assign({ source: "mine", phrase: String(m.cat || "").indexOf("p:") === 0 }, m); })));
+    var list = P.pool(A.builtIn.concat(A.mine().map(function (m) { return Object.assign({ source: "mine", phrase: String(m.cat || "").indexOf("p:") === 0 }, m); }), A.team()));
     var have = {}; list.forEach(function (x) { have[x.ms] = 1; });
     Object.keys(st.extra).map(function (k) { return st.extra[k]; }).concat(A.store.get("lookups", [])).forEach(function (x) { if (!have[x.ms]) { have[x.ms] = 1; list.push(x); } });
     return list;

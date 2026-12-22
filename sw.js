@@ -1,8 +1,8 @@
 /* BM Translator service worker - makes the app work without data */
-const VERSION = "bm-1.3.0";
+const VERSION = "bm-1.4.0";
 const SHELL_CACHE = "bm-shell-" + VERSION;
 const OCR_CACHE = "bm-ocr-v5";   // scanner files kept across app updates
-const SHELL = ["./", "index.html", "app.js", "engine.js", "data.js", "dict.js", "signs.js", "jawi.js", "practice.js", "screens.js", "LICENSES-dictionary.txt", "version.js", "manifest.webmanifest",
+const SHELL = ["./", "index.html", "app.js", "engine.js", "data.js", "dict.js", "signs.js", "jawi.js", "practice.js", "screens.js", "cloud.js", "team.js", "LICENSES-dictionary.txt", "version.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
