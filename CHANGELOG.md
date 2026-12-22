@@ -2,6 +2,13 @@
 
 Generated from the CHANGELOG in `version.js` by `node scripts/version.mjs changelog`. Do not edit by hand.
 
+## v1.5.0 — 22 Dec 2026
+
+- Opens at once. Before, the app waited for the internet every time it was opened, even when it was already saved on the phone.
+- Faster typing, searching and tab changes. Buttons now react when you press them.
+- Cleaner design: a blue bar at the top with the text box in it, white sheets that keep related things together, and fewer outlines.
+- On a laptop the menu is at the side, and the text and its meaning are next to each other.
+
 ## v1.4.0 — 22 Dec 2026
 
 - Sign in (optional) with your QS CRM email and password: Phrases, Team words. The rest of the app works as before without signing in.

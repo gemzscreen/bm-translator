@@ -2,8 +2,14 @@
    VERSION (file) is the single source of truth; keep APP.version, the first CHANGELOG entry,
    the version button in index.html and sw.js in step with:  node scripts/version.mjs bump x.y.z
    then add the new entry at the top of CHANGELOG, run  node scripts/version.mjs changelog  and  check. */
-var APP = { name: 'BM Translator', version: '1.4.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
+var APP = { name: 'BM Translator', version: '1.5.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
 var CHANGELOG = [
+  { v:'1.5.0', date:'22 Dec 2026', items:[
+    'Opens at once. Before, the app waited for the internet every time it was opened, even when it was already saved on the phone.',
+    'Faster typing, searching and tab changes. Buttons now react when you press them.',
+    'Cleaner design: a blue bar at the top with the text box in it, white sheets that keep related things together, and fewer outlines.',
+    'On a laptop the menu is at the side, and the text and its meaning are next to each other.'
+  ] },
   { v:'1.4.0', date:'22 Dec 2026', items:[
     'Sign in (optional) with your QS CRM email and password: Phrases, Team words. The rest of the app works as before without signing in.',
     'Team words: one shared list. A word that anyone adds is used by the translator on every signed-in phone, also without data. Words from My words can be added with one tap.',

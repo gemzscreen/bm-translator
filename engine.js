@@ -4,7 +4,9 @@
   "use strict";
 
   function norm(s) {
-    return String(s || "").toLowerCase()
+    s = String(s || "").toLowerCase();
+    if (/^[a-z0-9 ]*$/.test(s)) return (s.indexOf("  ") < 0 ? s : s.replace(/ +/g, " ")).trim();       // plain words need no cleaning (most of them)
+    return s
       .normalize("NFKD").replace(/[̀-ͯ]/g, "")
       .replace(/[‘’]/g, "'")
       .replace(/(\d)\.(?=\d)/g, "$1\u0001").replace(/(\d),(?=\d)/g, "$1\u0002")          // keep 12.50 and 1,200 together
@@ -83,7 +85,7 @@
     self.entries = entries;
     self.ms = new Map(); self.en = new Map();
     self.msPhrase = new Map(); self.enPhrase = new Map();
-    self.maxMs = 1; self.maxEn = 1;
+    self.maxMs = 1; self.maxEn = 1; self.near = null; self.clean = null;
     // user words first so they win
     var ordered = entries.filter(function (e) { return e.source === "mine"; })
       .concat(entries.filter(function (e) { return e.source !== "mine" && !e.phrase && e.cat !== "brunei"; }))
@@ -185,8 +187,11 @@
 
   /* General dictionary (dict.js, from Wordnet Bahasa): a second layer behind the hand-made glossary.
      Lines are "word|meaning, meaning, meaning". Kept as text and only split when a word is looked up. */
+  var read = {};
   Engine.prototype.loadDict = function (dict) {
     var self = this;
+    self.near = null;
+    if (dict && dict === read.from) { self.dict = read.dict; return self; }       // the text is split only once
     self.dict = { ms: new Map(), en: new Map(), irr: new Map() };
     if (!dict) return self;
     ["ms", "en", "irr"].forEach(function (k) {
@@ -194,6 +199,7 @@
         var i = l.indexOf("|"); if (i > 0) self.dict[k].set(l.slice(0, i), l.slice(i + 1));
       });
     });
+    read = { from: dict, dict: self.dict };
     return self;
   };
   Engine.prototype.dictEntry = function (word, lang) {
@@ -227,17 +233,20 @@
   }
   Engine.prototype.suggest = function (word, lang) {
     if (word.length < 4) return [];
-    var max = word.length >= 8 ? 2 : 1, out = [], seen = {};
-    var scan = function (map, bonus) {
-      map.forEach(function (v, k) {
-        if (seen[k] || k.indexOf(" ") >= 0 || k.length < 3) return;
-        var d = near(word, k, max);
-        if (d <= max) { seen[k] = 1; out.push({ k: k, s: d + bonus + (k[0] === word[0] ? 0 : 0.4) }); }
+    var max = word.length >= 8 ? 2 : 1, out = [], self = this;
+    if (!self.near) self.near = {};
+    var by = self.near[lang];
+    if (!by) {                                  // single words by length, made at the first unknown word
+      by = self.near[lang] = []; var seen = new Set(), n = 0;
+      [[lang === "ms" ? self.ms : self.en, 0], [self.dict && self.dict[lang], 0.6]].forEach(function (m) {
+        if (m[0]) m[0].forEach(function (v, k) { if (k.length < 3 || k.indexOf(" ") >= 0 || seen.has(k)) return; seen.add(k); (by[k.length] = by[k.length] || []).push([k, m[1], n++]); });
       });
-    };
-    scan(lang === "ms" ? this.ms : this.en, 0);
-    if (this.dict) scan(this.dict[lang], 0.6);
-    return out.sort(function (a, b) { return a.s - b.s; }).slice(0, 3).map(function (x) { return x.k; });
+    }
+    for (var len = word.length - max; len <= word.length + max; len++) (by[len] || []).forEach(function (x) {
+      var d = near(word, x[0], max);
+      if (d <= max) out.push({ k: x[0], s: d + x[1] + (x[0][0] === word[0] ? 0 : 0.4), n: x[2] });
+    });
+    return out.sort(function (a, b) { return a.s - b.s || a.n - b.n; }).slice(0, 3).map(function (x) { return x.k; });
   };
 
   // which language is this? Counts the words each side knows; keeps the chosen direction unless the other is clearly better.
@@ -435,14 +444,14 @@
       return true;
     });
     if (!n) return list;
-    var scored = [];
+    var scored = [], clean = this.clean = this.clean || new Map();
     list.forEach(function (e) {
-      var m = norm(e.ms), en = norm(e.en), s = 0;
-      var mv = msVariants(e.ms), ek = enKeys(e.en);
+      var c = clean.get(e); if (!c) clean.set(e, c = { m: norm(e.ms), en: norm(e.en), mv: msVariants(e.ms), ek: enKeys(e.en), note: norm(e.note) });   // cleaned once, not at every letter typed
+      var m = c.m, en = c.en, s = 0, mv = c.mv, ek = c.ek;
       if (mv.indexOf(n) >= 0 || ek.indexOf(n) >= 0) s = 100;
       else if (m.indexOf(n) === 0 || en.indexOf(n) === 0) s = 60;
       else if ((" " + m).indexOf(" " + n) >= 0 || (" " + en).indexOf(" " + n) >= 0) s = 40;
-      else if (m.indexOf(n) >= 0 || en.indexOf(n) >= 0 || norm(e.note).indexOf(n) >= 0) s = 20;
+      else if (m.indexOf(n) >= 0 || en.indexOf(n) >= 0 || c.note.indexOf(n) >= 0) s = 20;
       if (s) scored.push({ e: e, s: s - (e.phrase ? 5 : 0) + (e.source === "mine" ? 3 : 0) });
     });
     scored.sort(function (a, b) { return b.s - a.s || a.e.ms.length - b.e.ms.length; });
