@@ -15,7 +15,6 @@ An app for your phone that translates Malay / Brunei Malay to and from English. 
 | Phrasebook: site, suppliers, safety, office, daily life, with read-aloud and saved favourites | Yes |
 | My words: add your own terms, which the translator uses right away. Back them up or import them as JSON or CSV | Yes |
 | Team words: one shared list for everyone who signs in (QS CRM account). The saved copy works without data | Yes, after signing in once |
-| AI translation of whole letters: full translation, what it is about, what to do, formal words explained (QS CRM account, daily limit) | No, needs data |
 | Speak instead of typing (voice input) | No, needs data. Offline, use the microphone on your keyboard. |
 | Full-sentence machine translation (MyMemory, or open in Google Translate) | No, needs data |
 
@@ -67,7 +66,7 @@ The app needs a secure (https) web address before your phone can install it and 
 
 - **Works without an account.** The app is static files. My words, history, favourites, practice results and the optional MyMemory email stay in the phone's own storage and are not uploaded, unless you tap **Add** to share one of your words with the team.
 - **Optional sign-in (QS CRM account, Supabase).** The password is sent only to the sign-in service and never saved. The sign-in stays on the phone until you tap **Sign out**, which also removes the team words from it. The key in `cloud.js` is the public one: the database decides what each person may do.
-- **AI translation** runs only when you tap the button. The text goes through the `bm-translate` function (in the `qs-crm` repository) to Anthropic's Claude. The database stores only how many times and how many characters, not the text. The AI key is a server secret and is never in this app.
+- **AI translation is paused** (it is a paid service), so the app shows no AI button and sends nothing to it. To bring it back: add the secret `ANTHROPIC_API_KEY` to the `bm-translate` function (in the `qs-crm` repository), set `AI_ON` to `true` in `team.js` and release a new version. The text would then go to Anthropic's Claude, only when the button is tapped.
 - **Content Security Policy:** the page may only run its own scripts and only connect to itself, `api.mymemory.translated.net` and the project's Supabase address. No third-party scripts, CDNs, trackers or ads. The scanner engine (Tesseract.js 5.1.1) is a pinned copy in `ocr/`.
 - **The app won't run inside another website (frame guard),** and it sends no referrer when opening links.
 - **Imported files are checked:** maximum 2 MB, 5,000 entries and 300 characters per field. Everything shown on screen is escaped.
@@ -81,7 +80,7 @@ index.html            app screens and styles
 app.js                app logic (screens, translate, voice, scan, phrasebook, my words, settings)
 screens.js            sign gallery, practice, show to someone and Jawi screens
 cloud.js              optional account: sign-in, team words and AI requests (no screen code)
-team.js               team words page and the AI translation card
+team.js               team words page (and the paused AI translation card)
 signs.js              the signs: drawing, Malay, English, place and what to do - edit to add signs
 jawi.js               Jawi letters and signboard words
 practice.js           which words to practise and when (no screen code)

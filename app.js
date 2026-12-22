@@ -197,8 +197,11 @@
     // one word or one set term: show it as a dictionary card
     var solo = r.tokens.length === 1 && r.tokens[0].known && r.tokens[0].alts.length ? r.tokens[0] : null;
     soloWord = !!solo;
-    var ai = '<div id="aiCard"></div>', far = r.tokens.length > 12;      // a letter: the full translation comes before the word-by-word part
-    if (far) h += ai;
+    var ai = '<div id="aiCard"></div>', far = r.tokens.length > 12;      // a letter: full translations come before the word-by-word part
+    var gUrl = "https://translate.google.com/?sl=" + (toMs ? "en" : "ms") + "&tl=" + (toMs ? "ms" : "en") + "&text=" + encodeURIComponent(text) + "&op=translate";
+    var online = '<div class="card"><p class="lbl">Free online translation</p><div class="row"><button class="btn" id="onlineBtn">Translate online</button>' +
+      '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
+    if (far) h += ai + online;
     if (solo) { h += wordCard(solo, toMs); r.phrase = null; r.out = solo.gloss; }
     if (r.phrase) {
       var main = toMs ? r.phrase.ms.split(/\s*\/\s*/)[0] : r.phrase.en;
@@ -226,9 +229,7 @@
       }).join("") + "</div></div>";
     }
     if (!far) h += ai;
-    var gUrl = "https://translate.google.com/?sl=" + (toMs ? "en" : "ms") + "&tl=" + (toMs ? "ms" : "en") + "&text=" + encodeURIComponent(text) + "&op=translate";
-    h += '<div class="card"><p class="lbl">Free online translation</p><div class="row"><button class="btn" id="onlineBtn">Translate online</button>' +
-      '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
+    if (!far) h += online;
     box.innerHTML = h;
     netUI(); if (hooks.result) hooks.result();
     // a single unknown word: open its help straight away
