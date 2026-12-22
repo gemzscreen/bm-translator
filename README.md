@@ -6,7 +6,7 @@ An app for your phone that translates Malay / Brunei Malay to and from English. 
 
 | Feature | Offline? |
 |---|---|
-| Type text and see the meaning (phrase match + word-by-word guide, about 930 built-in entries) | Yes |
+| Type text and see the meaning (phrase match + word-by-word guide, about 3,500 Brunei entries plus a general dictionary; Malay or English is recognised automatically) | Yes |
 | Scan a photo (signs, letters, DOs, labels) | Yes, after a one-time 8 MB download |
 | Phrasebook: site, suppliers, safety, office, daily life, with read-aloud and saved favourites | Yes |
 | My words: add your own terms, which the translator uses right away. Back them up or import them as JSON or CSV | Yes |
@@ -55,7 +55,7 @@ The app needs a secure (https) web address before your phone can install it and 
   3. Run `node scripts/version.mjs changelog`, then `node scripts/version.mjs check`, then `node test/t_engine.js`.
 - **Update flow:** Claude opens a pull request, the **Check** workflow runs (versions, syntax, security policy, engine and scanner tests), Gemz merges, then GitHub Pages republishes and the **Release** workflow tags `vX.Y.Z` with the changelog notes.
 - Phones pick up the new version the next time the app is opened with data, and *What's new* opens once after the update.
-- **To add built-in words for everyone:** edit `data.js` (one entry per line: `malay|english|note`, under a `#category` heading), then follow the steps above.
+- **To add built-in words for everyone:** edit `data.js` (one entry per line: `malay|english|note|example`, under a `#category` heading; note and example are optional, and an example is written `Malay = English`), then follow the steps above.
 
 ## 5. Security
 
@@ -73,6 +73,7 @@ index.html            app screens and styles
 app.js                app logic (translate, voice, scan, phrasebook, my words, settings)
 engine.js             offline translation engine (phrase match, glossary, Malay root-word analysis)
 data.js               built-in glossary and phrasebook - edit to add words
+dict.js               general dictionary, second layer (generated from Wordnet Bahasa + Princeton WordNet; see LICENSES-dictionary.txt)
 version.js            APP.version + in-app CHANGELOG (What's new)
 VERSION, CHANGELOG.md version source of truth + generated changelog
 scripts/version.mjs   version tool: check | bump | changelog | notes
