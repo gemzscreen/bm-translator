@@ -2,8 +2,15 @@
    VERSION (file) is the single source of truth; keep APP.version, the first CHANGELOG entry,
    the version button in index.html and sw.js in step with:  node scripts/version.mjs bump x.y.z
    then add the new entry at the top of CHANGELOG, run  node scripts/version.mjs changelog  and  check. */
-var APP = { name: 'BM Translator', version: '1.3.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
+var APP = { name: 'BM Translator', version: '1.4.0', brand: 'DarkwizLab.com', brandUrl: 'https://darkwizlab.com' };
 var CHANGELOG = [
+  { v:'1.4.0', date:'22 Dec 2026', items:[
+    'Sign in (optional) with your QS CRM email and password: Phrases, Team words. The rest of the app works as before without signing in.',
+    'Team words: one shared list. A word that anyone adds is used by the translator on every signed-in phone, also without data. Words from My words can be added with one tap.',
+    'AI translation of whole sentences, letters and notices. It keeps the layout, says in short what the letter is about and what you need to do, and explains formal words.',
+    'The AI is used only when you tap Translate with AI, with a daily limit. Do not send confidential prices or personal details.',
+    'For a letter, the full translation now comes before the word-by-word part. The free online translation stays below it.'
+  ] },
   { v:'1.3.0', date:'22 Dec 2026', items:[
     'New look: white, black and sign yellow, with larger text and buttons that are easier to read in sunlight. A dark version follows your phone\'s setting.',
     'Four tabs: Translate, Signs, Practice and Phrases. Camera, Speak and Signs are large buttons on the first screen. Settings is the gear at the top. My words is under Phrases.',

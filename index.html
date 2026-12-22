@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BM Translator - Bahasa Brunei</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' https://api.mymemory.translated.net; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://pasqkzohnecptbhzznxm.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
@@ -63,7 +63,7 @@ nav button.on{color:var(--link);font-weight:900}
 .big3 svg{display:block;margin:0 auto 5px;width:32px;height:32px}
 .big3 .rec{background:#b3261e}
 textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);resize:vertical;min-height:96px;font-size:17px}
-input[type=text],input[type=email],input[type=search],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
+input[type=text],input[type=email],input[type=password],input[type=search],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
 input[type=search]{border-color:var(--edge)}
 input[type=range]{accent-color:var(--link)}
 .btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;min-height:46px;text-decoration:none;color:var(--ink);cursor:pointer}
@@ -179,7 +179,7 @@ a{color:var(--link);font-weight:700}
   <h1 id="title">BM Translator</h1>
   <button id="installBtn">Install</button>
   <div id="net" class="pill">Offline</div>
-  <button id="btnVer" class="ver" title="What's new">v1.3.0</button>
+  <button id="btnVer" class="ver" title="What's new">v1.4.0</button>
   <button class="hbtn" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
@@ -317,6 +317,35 @@ a{color:var(--link);font-weight:700}
   </div>
 </section>
 
+<!-- TEAM WORDS -->
+<section class="view" id="v-team">
+  <div class="warn hide" id="tmNote" role="alert" style="margin-bottom:16px"></div>
+  <div id="tmIn">
+    <p style="margin-top:0">Sign in with your <b>QS CRM</b> email and password to use the words your team adds, and AI translation of whole letters. The rest of the app works without signing in.</p>
+    <form id="tmForm" class="card">
+      <div class="field"><label for="tmEmail">Email</label><input type="email" id="tmEmail" maxlength="120" autocomplete="username"></div>
+      <div class="field"><label for="tmPw">Password</label><input type="password" id="tmPw" maxlength="200" autocomplete="current-password"></div>
+      <button class="btn pri wide" id="tmGo">Sign in</button>
+      <p class="mute">No account, or forgot the password? Ask the QS CRM admin, or use Forgot password on <a href="https://qsarza.darkwizlab.com" target="_blank" rel="noopener noreferrer">QS CRM</a>.</p>
+    </form>
+  </div>
+  <div id="tmOn" class="hide">
+    <div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0;overflow-wrap:anywhere">Signed in as <b id="tmWho"></b><div class="mute" id="tmLimit"></div></div><button class="btn sm" id="tmOut" style="flex:none">Sign out</button></div></div>
+    <form id="tmWord" class="card">
+      <p class="lbl" id="tmFormTitle">Add a word for the team</p>
+      <div class="field"><label for="tMs">Malay</label><input type="text" id="tMs" maxlength="300"></div>
+      <div class="field"><label for="tEn">English</label><input type="text" id="tEn" maxlength="300"></div>
+      <div class="field"><label for="tNote">Note (optional)</label><input type="text" id="tNote" maxlength="300" placeholder="where it is used"></div>
+      <div class="row"><button class="btn pri" id="tSave">Add to team words</button><button type="button" class="btn hide" id="tCancel">Cancel</button></div>
+    </form>
+    <div class="card hide" id="tmMine"><p class="lbl">From My words</p><p class="mute" style="margin:0 0 6px">These are only on this phone. Tap Add to share one.</p><div class="list" id="tmMineList"></div></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><p class="lbl" style="margin:0">Team words (<span id="tmCount">0</span>)</p><input type="search" id="tmSearch" placeholder="Search" aria-label="Search team words" style="max-width:180px"></div>
+      <div class="list" id="tmList" style="margin-top:6px"></div>
+    </div>
+  </div>
+</section>
+
 <!-- SETTINGS -->
 <section class="view" id="v-settings">
   <div class="card">
@@ -352,7 +381,7 @@ a{color:var(--link);font-weight:700}
     <div class="row"><button class="btn" id="clrHist">Clear recent translations</button></div>
     <p class="mute" id="storeInfo"></p>
   </div>
-  <p class="foot"><b id="brandVer">v1.3.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
+  <p class="foot"><b id="brandVer">v1.4.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
 </section>
 </main>
 <div id="verModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="verTitle">
@@ -383,7 +412,9 @@ a{color:var(--link);font-weight:700}
 <script src="signs.js"></script>
 <script src="jawi.js"></script>
 <script src="practice.js"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
+<script src="team.js"></script>
 <script src="screens.js"></script>
 </body>
 </html>

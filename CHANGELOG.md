@@ -2,6 +2,14 @@
 
 Generated from the CHANGELOG in `version.js` by `node scripts/version.mjs changelog`. Do not edit by hand.
 
+## v1.4.0 — 22 Dec 2026
+
+- Sign in (optional) with your QS CRM email and password: Phrases, Team words. The rest of the app works as before without signing in.
+- Team words: one shared list. A word that anyone adds is used by the translator on every signed-in phone, also without data. Words from My words can be added with one tap.
+- AI translation of whole sentences, letters and notices. It keeps the layout, says in short what the letter is about and what you need to do, and explains formal words.
+- The AI is used only when you tap Translate with AI, with a daily limit. Do not send confidential prices or personal details.
+- For a letter, the full translation now comes before the word-by-word part. The free online translation stays below it.
+
 ## v1.3.0 — 22 Dec 2026
 
 - New look: white, black and sign yellow, with larger text and buttons that are easier to read in sunlight. A dark version follows your phone's setting.

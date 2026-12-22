@@ -39,18 +39,19 @@
   var dir = store.get("dir", "ms-en");
   var fav = new Set(store.get("fav", []));
   var hist = store.get("hist", []);
-  var engine;
+  var engine, team = [];      // team: words shared by the team, filled by team.js when signed in
   function rebuild() {
     engine = new BMEngine.Engine(mine.map(function (m) {
       return { id: m.id, ms: m.ms, en: m.en, note: m.note || "", cat: m.cat || "gen", phrase: String(m.cat || "").indexOf("p:") === 0, source: "mine" };
-    }).concat(builtIn)).loadDict(window.BM_DICT);
+    }).concat(teamEntries(), builtIn)).loadDict(window.BM_DICT);
   }
+  function teamEntries() { return team.map(function (w) { return { id: "t" + w.id, ms: w.ms, en: w.en, note: w.note || "", ex: w.example || "", cat: "gen", phrase: false, source: "mine", team: true }; }); }
   rebuild();
   function saveSettings() { store.set("settings", settings); }
   function favKey(e) { return e.ms + "|" + e.en; }
   function catTag(e) {
     var t = "";
-    if (e.source === "mine") t += '<span class="tag mine">My word</span>';
+    if (e.source === "mine") t += '<span class="tag mine">' + (e.team ? "Team word" : "My word") + "</span>";
     if (e.source === "dict") return '<span class="tag dict">General dictionary</span>';
     if (e.cat === "brunei" || e.cat === "p:brunei" || /= Brunei|\(Brunei\)|^Brunei([;:]|$)/.test(e.note)) t += '<span class="tag br">Brunei</span>';
     if (CATS[e.cat] && e.cat !== "brunei") t += '<span class="tag">' + esc(CATS[e.cat].replace(/^Phrases - /, "")) + "</span>";
@@ -58,12 +59,13 @@
   }
 
   /* ---------- screens: four tabs, and pages that open on top of them with a Back button ---------- */
-  var TITLES = { translate: "BM Translator", signs: "Signs", practice: "Practice", phrases: "Phrases", scan: "Camera", mine: "My words", settings: "Settings", jawi: "Jawi reading help", sign: "Sign" };
+  var TITLES = { translate: "BM Translator", signs: "Signs", practice: "Practice", phrases: "Phrases", scan: "Camera", mine: "My words", team: "Team words", settings: "Settings", jawi: "Jawi reading help", sign: "Sign" };
   var tab = "translate", hooks = {}, layers = [], skipPop = 0;
   function paint(v, title) {
     $$("section.view").forEach(function (s) { s.classList.toggle("on", s.id === "v-" + v); });
     $$("#tabs button").forEach(function (b) { var on = b.dataset.v === tab; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     setTitle(title || TITLES[v]);
+    if (v === "translate") fitSrc();           // the size cannot be measured while the page is hidden
     if (v === "phrases") renderPhrases(true);
     if (v === "mine") renderMine();
     if (v === "settings") refreshSettings();
@@ -159,10 +161,15 @@
     doTranslate();
   });
 
-  var lastResult = null, selChip = -1;
+  var lastResult = null, selChip = -1, soloWord = false;
   function outText(r) {
     if (r.phrase) return r.dir === "ms-en" ? r.phrase.en : r.phrase.ms.split(/\s*\/\s*/)[0];
     return r.rough.replace(/\[|\]/g, "");
+  }
+  function fitSrc() {                       // as tall as the text, no more
+    var none = !src.value.trim();
+    src.style.height = none ? "" : "0px"; src.classList.toggle("fit", !none);
+    if (!none) src.style.height = Math.min(src.scrollHeight, 260) + "px";
   }
   function doTranslate() {
     var text = src.value;
@@ -175,9 +182,8 @@
     var none = !text.trim();
     $("#home").classList.toggle("hide", !none); $("#dirRow").classList.toggle("hide", none);
     $("#clearBtn").classList.toggle("hide", none); $("#pasteBtn").classList.toggle("hide", !none);
-    src.style.height = none ? "" : "0px"; src.classList.toggle("fit", !none);
-    if (!none) src.style.height = Math.min(src.scrollHeight, 260) + "px";     // as tall as the text, no more
-    if (none) { lastResult = null; box.innerHTML = ""; return; }
+    fitSrc();
+    if (none) { lastResult = null; soloWord = false; box.innerHTML = ""; return; }
     $("#liveVoice").textContent = "";
     var r = engine.translate(text, cur);
     lastResult = r; r.out = outText(r);
@@ -185,6 +191,9 @@
     var h = "";
     // one word or one set term: show it as a dictionary card
     var solo = r.tokens.length === 1 && r.tokens[0].known && r.tokens[0].alts.length ? r.tokens[0] : null;
+    soloWord = !!solo;
+    var ai = '<div id="aiCard"></div>', far = r.tokens.length > 12;      // a letter: the full translation comes before the word-by-word part
+    if (far) h += ai;
     if (solo) { h += wordCard(solo, toMs); r.phrase = null; r.out = solo.gloss; }
     if (r.phrase) {
       var main = toMs ? r.phrase.ms.split(/\s*\/\s*/)[0] : r.phrase.en;
@@ -211,11 +220,12 @@
           '<div class="acts"><button class="icon" data-say="' + esc(e.ms) + '">' + ICON.speak + "</button></div></div>";
       }).join("") + "</div></div>";
     }
+    if (!far) h += ai;
     var gUrl = "https://translate.google.com/?sl=" + (toMs ? "en" : "ms") + "&tl=" + (toMs ? "ms" : "en") + "&text=" + encodeURIComponent(text) + "&op=translate";
-    h += '<div class="card"><p class="lbl">Full sentence, online</p><div class="row"><button class="btn yel" id="onlineBtn">Translate online</button>' +
+    h += '<div class="card"><p class="lbl">Free online translation</p><div class="row"><button class="btn" id="onlineBtn">Translate online</button>' +
       '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
     box.innerHTML = h;
-    netUI();
+    netUI(); if (hooks.result) hooks.result();
     // a single unknown word: open its help straight away
     if (r.tokens.length === 1 && !r.tokens[0].known) showChip(0);
     $("#onlineBtn").addEventListener("click", onlineTranslate);
@@ -336,7 +346,7 @@
         out.innerHTML = '<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="rough" style="flex:1">' + esc(res) + "</div>" +
           '<button class="icon" data-copy="' + esc(res) + '" aria-label="Copy">' + ICON.copy + "</button></div>" + (used === "en-ms" ? sayShow(res, text) : "") + '<p class="mute" style="margin:8px 0 0">Machine translation (MyMemory). Check important wording.</p>';
         btn.disabled = false;
-        var h0 = hist[0]; if (h0 && h0.t === text) { h0.o = res; store.set("hist", hist); }
+        remember(text, res);
         return;
       }
       var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(parts[k].trim()) + "&langpair=" + pair +
@@ -354,6 +364,7 @@
   }
 
   /* history */
+  function remember(text, res) { var h0 = hist[0]; if (h0 && h0.t === text) { h0.o = res; store.set("hist", hist); renderHist(); } }
   var saveHistSoon = debounce(function () {
     var t = src.value.trim(); if (t.length < 2) return;
     hist = hist.filter(function (h) { return h.t !== t; });
@@ -617,7 +628,8 @@
     var n = {}; engine.entries.forEach(function (e) { n[e.cat] = (n[e.cat] || 0) + 1; });
     var tile = function (attr, name, small, y) { return '<button class="tile' + (y ? " y" : "") + '" ' + attr + ">" + esc(name) + "<small>" + small + "</small></button>"; };
     $("#pbTiles").innerHTML = '<div class="tiles">' + tile('data-c="fav"', "Saved", fav.size + " starred", 1) + tile('data-page="mine"', "My words", mine.length + " added by you", 1) +
-      tile('data-page="jawi"', "Jawi reading help", "letters and sign words", 1).replace("tile y", "tile y w") + "</div>" + TILES.map(function (g) {
+      tile('data-page="team"', "Team words", team.length ? team.length + " shared" : "shared list, sign in", 1) +
+      tile('data-page="jawi"', "Jawi reading help", "letters and sign words", 1) + "</div>" + TILES.map(function (g) {
         return '<p class="lbl">' + g[0] + '</p><div class="tiles">' + g[1].map(function (k) { return tile('data-c="' + k + '"', catName(k), n[k] || 0); }).join("") + "</div>";
       }).join("");
   }
@@ -868,9 +880,11 @@
   dirUI(); netUI(); renderHist();
   src.value = store.get("draft", "");
   doTranslate();
-  // for screens.js
+  // for screens.js and team.js
   window.BMApp = {
-    engine: function () { return engine; }, builtIn: builtIn, mine: function () { return mine; }, speak: speak, esc: esc, store: store, toast: toast, ICON: ICON, sayShow: sayShow, plate: plate,
+    engine: function () { return engine; }, builtIn: builtIn, mine: function () { return mine; }, team: teamEntries,
+    setTeam: function (w) { if (!team.length && !w.length) return; team = w; rebuild(); if (src.value.trim()) doTranslate(); if (tab === "phrases" && !layers.length) renderPhrases(true); },
+    current: function () { return { text: src.value.trim(), dir: cur, solo: soloWord }; }, onResult: function (fn) { hooks.result = fn; }, remember: remember, speak: speak, esc: esc, store: store, toast: toast, ICON: ICON, sayShow: sayShow, plate: plate,
     onShow: function (v, fn) { hooks[v] = fn; }, openPage: openPage, pushLayer: pushLayer, back: back, showView: showView, setTitle: setTitle,
     translate: function (t) { showView("translate"); src.value = t; forced = false; doTranslate(); },
     start: function () { var t = store.get("tab", "translate"); showView(/^(signs|practice|phrases)$/.test(t) ? t : "translate"); }
