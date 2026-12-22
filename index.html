@@ -6,8 +6,8 @@
 <title>BM Translator - Bahasa Brunei</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self' https://api.mymemory.translated.net https://pasqkzohnecptbhzznxm.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a4ea2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b2f5e" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Offline Malay / Brunei Malay to English translator, sign gallery, daily practice, scanner and phrasebook.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -17,59 +17,73 @@
 <style>
 :root{
   color-scheme:light dark;
-  --bg:#fff; --ink:#141414; --mute:#555; --line:#d9d9d9; --edge:#141414; --card:#fff; --soft:#f1f1f1;
-  --y:#ffc60b; --k:#141414; --b:#0a4ea2; --link:#0a4ea2; --red:#b3261e; --redbg:#fbedec; --green:#1f6e2a; --greenbg:#e8f3e9; --notebg:#fff3c4;
-  --r:14px; --tab:62px;
+  /* road signs give the colours: information blue for the app bar, warning yellow for the word itself, grey ground and white sheets for the rest */
+  --bg:#eef1f5; --ink:#14181d; --mute:#56606b; --line:#dde2e8; --edge:#b9c1ca; --card:#fff; --soft:#f1f4f7;
+  --bar:#0a4ea2; --tint:#e6eef8; --y:#ffc60b; --k:#141414; --b:#0a4ea2; --link:#0a4ea2; --red:#b3261e; --redbg:#fbedec; --green:#1f6e2a; --notebg:#fff3c4;
+  --r:16px; --tab:60px; --side:max(16px,calc((100vw - 760px)/2));
   --heavy:"Arial Black","Roboto Black",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#111; --ink:#f4f4f4; --mute:#b5b5b5; --line:#3a3a3a; --edge:#8a8a8a; --card:#1b1b1b; --soft:#242424;
-  --link:#8bbcff; --red:#ff9a90; --redbg:#3a1c1a; --green:#8fd69a; --greenbg:#1c3320; --notebg:#3a3110;
+  --bg:#101317; --ink:#f1f3f5; --mute:#a9b2bc; --line:#2d343c; --edge:#56606b; --card:#1a1f25; --soft:#242b33;
+  --bar:#0b2f5e; --tint:#1d3350; --link:#8bbcff; --red:#ff9a90; --redbg:#3a1c1a; --green:#8fd69a; --notebg:#3a3110;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
-header{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
-header h1{font-size:21px;font-weight:900;margin:0;line-height:1.15;flex:1;min-width:0;letter-spacing:-.01em}
-.ver{border:0;background:none;color:var(--mute);font-size:13px;font-weight:600;padding:8px 4px}
+button,a,label,select{touch-action:manipulation}
+button,.btn,a.btn{transition:transform .09s,background-color .12s,filter .12s}
+button:active:not(:disabled),.btn:active{transform:scale(.97);filter:brightness(.93)}
+header{position:sticky;top:0;z-index:20;background:var(--bar);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) var(--side) 8px;display:flex;align-items:center;gap:8px;min-height:56px}
+header h1{font-size:20px;font-weight:800;margin:0;line-height:1.2;flex:1;min-width:0}
+header :focus-visible,.panel :focus-visible{outline-color:#fff}
+.ver{border:0;background:none;color:#d5e2f2;font-size:13px;font-weight:600;padding:8px 4px}
 .hbtn{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;flex:none;margin:-4px -8px -4px 0;border-radius:12px}
 #backBtn{margin:-4px 0 -4px -12px}
 .hbtn svg{width:25px;height:25px}
 .pill{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--y);color:var(--k);display:none}
 .pill.off{display:block}
 #installBtn{display:none;background:var(--y);color:var(--k);border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:14px}
-main{max-width:760px;margin:0 auto;padding:6px 16px calc(var(--tab) + 24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--tab) + 24px + env(safe-area-inset-bottom))}
 section.view{display:none}
-section.view.on{display:block}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+section.view.on{display:block;animation:in .14s ease-out}
+@keyframes in{from{opacity:.35}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav>div{display:flex;max-width:760px;margin:0 auto}
 nav button{flex:1;border:0;background:none;height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mute);font-weight:600}
 nav button svg{width:24px;height:24px}
-nav button.on{color:var(--link);font-weight:900}
-.card{margin:0 0 24px}
+nav button.on{color:var(--link);font-weight:800}
+.brand{display:none}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.card>:first-child{margin-top:0}.card>:last-child:not(.lbl){margin-bottom:0}
+.far{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .top{align-items:flex-start;flex-wrap:nowrap}
-.box{border:2px solid var(--edge);border-radius:var(--r);background:var(--card);padding:4px 4px 4px 0;display:flex;align-items:flex-start}
-.box:focus-within{border-color:var(--link)}
-.box textarea{border:0;background:none;box-shadow:none;min-height:86px;font-size:19px;outline:none;padding:10px 4px 8px 14px;resize:none}
-.dirbar{display:flex;align-items:center;gap:10px;margin:10px 0 16px;font-weight:800}
-.box textarea.fit{min-height:52px}
-.swap{border:0;background:var(--y);color:var(--k);width:46px;height:40px;border-radius:10px;display:grid;place-items:center}
+.panel{background:var(--bar);color:#fff;margin:-16px -16px 16px;padding:4px 16px 16px;box-shadow:0 0 0 100vmax var(--bar);clip-path:inset(0 -100vmax)}
+.box{border-radius:14px;background:var(--card);color:var(--ink);padding:4px;display:flex;align-items:flex-start}
+.box:focus-within{box-shadow:0 0 0 3px var(--y)}
+.box textarea{border:0;background:none;min-height:92px;font-size:19px;outline:none;padding:10px 4px 8px 12px;resize:none}
+.box textarea.fit{min-height:50px;max-height:260px;field-sizing:content}
+.dirbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 0;font-weight:700}
+.dirbar span{flex:1}.dirbar span:first-child{text-align:right}
+.swap{border:0;background:var(--y);color:var(--k);width:46px;height:38px;border-radius:12px;display:grid;place-items:center}
 .swap svg{width:22px;height:22px}
-.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 22px}
-.big3 button{background:var(--b);color:#fff;border:0;border-radius:var(--r);font-weight:800;font-size:16px;padding:14px 4px 12px;display:block}
-.big3 svg{display:block;margin:0 auto 5px;width:32px;height:32px}
+.big3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.big3 button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;font-weight:700;font-size:16px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px}
+.big3 svg{width:26px;height:26px}
 .big3 .rec{background:#b3261e}
-textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);resize:vertical;min-height:96px;font-size:17px}
-input[type=text],input[type=email],input[type=password],input[type=search],select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
-input[type=search]{border-color:var(--edge)}
+.has .big3{display:none}
+.panel .live{color:#fff}.panel .live .btn{background:#fff;color:#0a4ea2;margin-left:6px}
+textarea{width:100%;border:1.5px solid var(--edge);border-radius:12px;padding:12px;background:var(--card);resize:vertical;min-height:96px;font-size:17px}
+input[type=text],input[type=email],input[type=password],input[type=search],select{width:100%;border:1.5px solid var(--edge);border-radius:12px;padding:10px 12px;background:var(--card);min-height:46px}
+.view>input[type=search]{border-color:transparent;min-height:50px;border-radius:14px}
+input:focus,select:focus,.card textarea:focus{border-color:var(--link);outline:2px solid var(--link);outline-offset:-1px}
 input[type=range]{accent-color:var(--link)}
-.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;min-height:46px;text-decoration:none;color:var(--ink);cursor:pointer}
+.btn{border:0;background:var(--tint);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;min-height:46px;text-decoration:none;color:var(--link);cursor:pointer}
 .btn svg{width:20px;height:20px}
-.btn.pri{background:var(--b);color:#fff;border-color:var(--b)}
-.btn.yel{background:var(--y);color:var(--k);border-color:var(--y)}
+.btn.pri{background:var(--b);color:#fff}
+.btn.yel{background:var(--y);color:var(--k)}
 .btn:disabled{opacity:.5}
 .btn.sm{min-height:38px;padding:5px 11px;font-size:14px}
 .btn.wide{width:100%;justify-content:center}
@@ -77,11 +91,11 @@ input[type=range]{accent-color:var(--link)}
 .icon svg{width:21px;height:21px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 svg.sg{stroke:none;display:block;font-family:Arial,Roboto,sans-serif}
-.lbl{font-size:17px;font-weight:900;margin:0 0 8px;line-height:1.25}
-.big{font-size:25px;font-weight:900;line-height:1.2;margin:2px 0 6px}
-.rough{font-size:21px;font-weight:800;line-height:1.3}
+.lbl{font-size:16px;font-weight:800;margin:0 0 10px;line-height:1.25}
+.big{font-size:25px;font-weight:800;line-height:1.2;margin:2px 0 6px}
+.rough{font-size:21px;font-weight:700;line-height:1.35}
 .mute{color:var(--mute);font-size:15px}
-.plate{background:var(--y);color:var(--k);border:3px solid var(--k);box-shadow:0 0 0 2px var(--y);border-radius:11px;text-align:center;font-family:var(--heavy);font-weight:900;line-height:1.15;padding:18px 10px;margin:4px 2px 14px;overflow-wrap:anywhere}
+.plate{background:var(--y);color:var(--k);border:3px solid var(--k);box-shadow:0 0 0 2px var(--y);border-radius:11px;text-align:center;font-family:var(--heavy);font-weight:900;line-height:1.15;padding:18px 10px;margin:2px 2px 16px;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:2px solid transparent;background:var(--soft);border-radius:10px;padding:6px 10px;text-align:left;line-height:1.25}
 .chip b{display:block;font-size:16px}
@@ -95,38 +109,42 @@ svg.sg{stroke:none;display:block;font-family:Arial,Roboto,sans-serif}
 .tag.br,.tag.mine{font-weight:700;color:var(--ink)}
 .where{font-size:15px;color:var(--mute);margin-top:4px}
 .exm{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px;margin-top:10px;font-size:15px}
-.exm .icon{background:var(--bg)}
+.exm .icon{background:var(--card)}
 .list .it{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
-.list .it:last-child{border-bottom:1px solid var(--line)}
+.list .it:first-child{border-top:0;padding-top:4px}.list .it:last-child{padding-bottom:4px}
 button.it{width:100%;background:none;border-width:1px 0 0;border-style:solid;border-color:var(--line);text-align:left;color:var(--ink)}
 .it .tx{flex:1;min-width:0;overflow-wrap:anywhere}
-.it .ms{font-weight:800;font-size:17px}
+.it .ms{font-weight:700;font-size:17px}
 .it .en{font-size:16px}
 .it .nt{font-size:14px;color:var(--mute)}
-.it .acts{display:flex;gap:6px}
+.it .acts{display:flex;gap:0;margin-right:-8px}
+.it .icon{background:none;color:var(--link)}
 .it svg.sg{width:52px;height:52px;flex:none}
-.star.on svg{fill:var(--y)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 24px}
-.tile{border:0;background:var(--soft);border-radius:var(--r);padding:12px;text-align:left;min-height:68px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink);font-weight:800;line-height:1.2}
+.star.on svg{fill:var(--y);stroke:#8a6a00}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0}
+.tiles.top4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{border:0;background:var(--card);border-radius:14px;padding:12px 14px;text-align:left;min-height:66px;display:flex;flex-direction:column;justify-content:center;gap:2px;color:var(--ink);font-weight:700;line-height:1.25}
 .tile small{font-weight:400;color:var(--mute);font-size:14px}
-.tile.y{background:var(--y);color:var(--k)}.tile.y small{color:var(--k)}
-.tile.w{grid-column:1/-1}
+.tile.y{display:grid;grid-template-columns:36px 1fr;column-gap:10px;align-content:center;padding:12px 10px}
+.tile.y i{grid-row:1/3;width:36px;height:36px;border-radius:10px;background:var(--y);color:var(--k);display:grid;place-items:center;font-style:normal;align-self:center}
+.tile.y svg{width:22px;height:22px}.tile .jw{font-size:22px;line-height:1}
+.tiles+.lbl{margin:20px 2px 10px}
 #pcNext{scroll-margin-bottom:96px}
-.catbar{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 6px;padding:2px 16px 8px;scrollbar-width:none}
+.catbar{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 4px;padding:2px 16px 8px;scrollbar-width:none}
 .catbar::-webkit-scrollbar{display:none}
-.catbar button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;font-size:15px;font-weight:700;white-space:nowrap}
-.catbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 12px;margin:6px 0 28px}
+.catbar button{flex:none;border:0;background:var(--card);border-radius:99px;padding:10px 15px;font-size:15px;font-weight:600;white-space:nowrap}
+.catbar button.on{background:var(--b);color:#fff}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:22px 12px;align-items:start;margin:6px 0 4px}
 .signs button{border:0;background:none;padding:0;text-align:center;line-height:1.25;overflow-wrap:anywhere}
 .signs svg{width:112px;height:112px;margin:0 auto 6px}
-.signs b{display:block;font-size:16px;font-weight:800}.signs span{font-size:15px;color:var(--mute)}
+.signs b{display:block;font-size:16px;font-weight:700}.signs span{font-size:15px;color:var(--mute)}
 .sod{width:100%;border:3px solid var(--k);box-shadow:0 0 0 2px var(--y);margin:2px;width:calc(100% - 4px);background:var(--y);color:var(--k);border-radius:11px;padding:12px;display:flex;gap:14px;align-items:center;text-align:left}
 .sod svg{width:92px;height:92px;flex:none}
 .sod b{display:block;font-family:var(--heavy);font-size:20px;line-height:1.1;margin-bottom:5px;overflow-wrap:anywhere}
 .sod span{display:block;font-size:16px}
 .sgbig{width:min(62vw,250px);height:auto;margin:4px auto 14px}
 .meter{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:2px 0 22px}.meter i{display:block;height:100%;background:var(--link);transition:width .25s}
-.opt{display:block;width:100%;border:2px solid var(--line);background:var(--card);border-radius:13px;padding:13px 14px;margin-top:10px;font-weight:700;font-size:17px;text-align:left;min-height:54px}
+.opt{display:block;width:100%;border:2px solid transparent;background:var(--soft);border-radius:13px;padding:13px 14px;margin-top:10px;font-weight:700;font-size:17px;text-align:left;min-height:54px}
 .opt.ok{border-color:var(--k);background:var(--y);color:var(--k)}
 .opt.bad{border-color:var(--red);color:var(--red)}
 .opt:disabled{cursor:default}.opt:disabled:not(.ok):not(.bad){color:var(--mute)}
@@ -161,16 +179,39 @@ button.it{width:100%;background:none;border-width:1px 0 0;border-style:solid;bor
 a{color:var(--link);font-weight:700}
 .live{color:var(--mute);font-size:15px;margin:8px 0 0}
 .live:empty{display:none}
-.empty{color:var(--mute);padding:14px 0}
+.empty{color:var(--mute);padding:8px 0}
+.card.empty{padding:16px}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
-.foot{font-size:14px;color:var(--mute);margin-top:14px}
+.foot{font-size:14px;color:var(--mute);margin:14px 2px}
+@media (hover:hover){button:hover:not(:disabled),.btn:hover{filter:brightness(.96)}.list button.it:hover,.hist .it:hover{filter:none;background:var(--soft)}nav button:hover{color:var(--link)}}
+/* laptop: menu at the side, text on the left and its meaning on the right */
+@media (min-width:900px){
+  :root{--rail:216px;--side:32px}
+  html{overflow-y:scroll}
+  body{padding-left:var(--rail)}
+  header{min-height:64px}
+  main{max-width:1120px;margin:0;padding:24px 32px 32px}
+  nav{top:0;right:auto;width:var(--rail);border:0;border-right:1px solid var(--line);padding:0}
+  nav>div{flex-direction:column;gap:4px;padding:0 12px}
+  nav button{flex:none;height:48px;flex-direction:row;justify-content:flex-start;gap:14px;font-size:16px;padding:0 14px;border-radius:12px}
+  nav button.on{background:var(--tint)}
+  nav>.brand{display:flex;flex-direction:row;align-items:center;gap:10px;font-size:17px;font-weight:800;padding:14px 16px 20px}.brand img{width:36px;height:36px;border-radius:9px}
+  #v-translate.on{display:grid;grid-template-columns:minmax(320px,5fr) 7fr;grid-template-rows:auto 1fr;gap:0 20px;align-items:start}
+  .panel{margin:0;padding:16px;box-shadow:none;clip-path:none;border-radius:var(--r);position:sticky;top:88px;grid-row:1/3}
+  .has .big3{display:grid}
+  .box textarea,.box textarea.fit{min-height:150px;max-height:50vh}
+  #v-sign,#v-practice,#v-scan,#v-team{max-width:640px}
+  #v-settings.on,#v-mine.on{columns:2;column-gap:16px}#v-settings .card,#v-mine .card{break-inside:avoid}
+  .catbar{margin-inline:0;padding-inline:0;flex-wrap:wrap}
+  #toast{bottom:28px;left:calc(50% + var(--rail)/2)}
+}
 .modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .modal .sheet{background:var(--bg);width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 @media (min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:18px}}
 .vers h3{font-size:16px;margin:16px 0 4px}.vers h3 span{font-weight:400;color:var(--mute);font-size:14px}
 .vers ul{margin:0;padding-left:18px;font-size:15px}.vers li{margin:4px 0}
 .hide{display:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -179,13 +220,14 @@ a{color:var(--link);font-weight:700}
   <h1 id="title">BM Translator</h1>
   <button id="installBtn">Install</button>
   <div id="net" class="pill">Offline</div>
-  <button id="btnVer" class="ver" title="What's new">v1.4.0</button>
+  <button id="btnVer" class="ver" title="What's new">v1.5.0</button>
   <button class="hbtn" id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 
 <main>
 <!-- TRANSLATE -->
 <section class="view on" id="v-translate">
+  <div class="panel">
   <div class="box"><textarea id="src" rows="3" placeholder="Type Malay or English" aria-label="Text to translate"></textarea>
     <button class="linkbtn" id="pasteBtn" style="padding:14px 12px;text-decoration:none">Paste</button>
     <button class="hbtn hide" id="clearBtn" aria-label="Clear the text" style="margin:0"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -195,13 +237,13 @@ a{color:var(--link);font-weight:700}
     <button class="swap" id="swapBtn" aria-label="Swap languages"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg></button>
     <span id="dirTo">English</span>
   </div>
+  <div class="big3">
+    <button id="camBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
+    <button id="micBtn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>Speak</span></button>
+  </div>
+  </div>
   <div id="result"></div>
   <div id="home">
-    <div class="big3">
-      <button id="camBtn"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button>
-      <button id="micBtn"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg><span>Speak</span></button>
-      <button id="signBtn"><svg viewBox="0 0 24 24"><path d="M12 3 21 18H3zM12 18v4"/></svg>Signs</button>
-    </div>
     <div class="card"><p class="lbl">Sign of the day</p><div id="sod"></div></div>
     <div class="card hist" id="histCard">
       <div class="row" style="justify-content:space-between"><p class="lbl" style="margin:0">Recent</p><button class="linkbtn" id="histClear" style="padding:8px 0">Clear</button></div>
@@ -283,8 +325,8 @@ a{color:var(--link);font-weight:700}
 <!-- PHRASES -->
 <section class="view" id="v-phrases">
   <input type="search" id="pbSearch" placeholder="Search words and phrases" aria-label="Search words and phrases">
-  <div id="pbTiles" style="margin-top:18px"></div>
-  <div class="list" id="pbList" style="margin-top:14px"></div>
+  <div id="pbTiles" style="margin-top:12px"></div>
+  <div class="card list" id="pbList" style="margin-top:12px"></div>
   <button class="btn wide hide" id="pbMore" style="margin-top:14px">Show more</button>
 </section>
 
@@ -321,7 +363,7 @@ a{color:var(--link);font-weight:700}
 <section class="view" id="v-team">
   <div class="warn hide" id="tmNote" role="alert" style="margin-bottom:16px"></div>
   <div id="tmIn">
-    <p style="margin-top:0">Sign in with your <b>QS CRM</b> email and password to use the words your team adds, and AI translation of whole letters. The rest of the app works without signing in.</p>
+    <p style="margin-top:0">Sign in with your <b>QS CRM</b> email and password to use the words your team adds. The rest of the app works without signing in.</p>
     <form id="tmForm" class="card">
       <div class="field"><label for="tmEmail">Email</label><input type="email" id="tmEmail" maxlength="120" autocomplete="username"></div>
       <div class="field"><label for="tmPw">Password</label><input type="password" id="tmPw" maxlength="200" autocomplete="current-password"></div>
@@ -361,7 +403,7 @@ a{color:var(--link);font-weight:700}
     <div class="field"><label for="voiceSel">Malay reading voice</label><select id="voiceSel"></select></div>
     <div class="field"><label for="rate">Reading speed: <span id="rateV"></span></label><input type="range" id="rate" min="0.5" max="1.3" step="0.05" style="width:100%"></div>
     <button class="btn" id="testVoice">Test voice</button>
-    <p class="mute">No Malay voice listed? Add one in your phone's text-to-speech settings (Settings &rarr; search "text-to-speech" &rarr; install voice data). Indonesian is a close fallback.</p>
+    <p class="mute">No Malay voice listed? Add one in your phone's text-to-speech settings (open Settings, search for "text-to-speech", then install the voice data). Indonesian is a close fallback.</p>
     <p class="mute" style="margin-bottom:0"><b>Voice input needs internet.</b> Offline, tap the microphone on your keyboard instead (Gboard / iPhone dictation), then the app translates the text offline.</p>
   </div>
   <div class="card">
@@ -374,14 +416,14 @@ a{color:var(--link);font-weight:700}
   </div>
   <div class="card">
     <p class="lbl">Install on your phone</p>
-    <p class="mute" style="margin:0"><b>Android (Chrome):</b> menu &#8942; &rarr; <i>Add to Home screen / Install app</i>.<br><b>iPhone (Safari):</b> Share &rarr; <i>Add to Home Screen</i>.<br>Open it once with data/Wi-Fi, tap <i>Download scanner</i> above, and it works without data after that.</p>
+    <p class="mute" style="margin:0"><b>Android (Chrome):</b> menu &#8942;, then <i>Add to Home screen / Install app</i>.<br><b>iPhone (Safari):</b> Share, then <i>Add to Home Screen</i>.<br>Open it once with data/Wi-Fi, tap <i>Download scanner</i> above, and it works without data after that.</p>
   </div>
   <div class="card">
     <p class="lbl">Data</p>
     <div class="row"><button class="btn" id="clrHist">Clear recent translations</button></div>
     <p class="mute" id="storeInfo"></p>
   </div>
-  <p class="foot"><b id="brandVer">v1.4.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
+  <p class="foot"><b id="brandVer">v1.5.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
 </section>
 </main>
 <div id="verModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="verTitle">
@@ -392,7 +434,7 @@ a{color:var(--link);font-weight:700}
   </div>
 </div>
 
-<nav id="tabs"><div>
+<nav id="tabs"><div class="brand"><img src="icons/icon-192.png" alt="" width="36" height="36">BM Translator</div><div>
   <button data-v="translate" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h9"/><path d="M8.5 3v2"/><path d="M11 5c-1 4-4 7-7 8"/><path d="M6 9c1.5 2 3.5 3.5 6 4"/><path d="m13 21 4-9 4 9"/><path d="M14.5 18h5"/></svg>Translate</button>
   <button data-v="signs"><svg viewBox="0 0 24 24"><path d="M12 3 21 18H3zM12 18v4"/></svg>Signs</button>
   <button data-v="practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.2 9.5"/></svg>Practice</button>

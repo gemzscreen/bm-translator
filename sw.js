@@ -1,5 +1,5 @@
 /* BM Translator service worker - makes the app work without data */
-const VERSION = "bm-1.4.0";
+const VERSION = "bm-1.5.0";
 const SHELL_CACHE = "bm-shell-" + VERSION;
 const OCR_CACHE = "bm-ocr-v5";   // scanner files kept across app updates
 const SHELL = ["./", "index.html", "app.js", "engine.js", "data.js", "dict.js", "signs.js", "jawi.js", "practice.js", "screens.js", "cloud.js", "team.js", "LICENSES-dictionary.txt", "version.js", "manifest.webmanifest",
@@ -22,10 +22,8 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;           // online services go straight to the network
   const isOCR = url.pathname.includes("/ocr/");
   if (req.mode === "navigate") {
-    // app page: network first (to pick up updates), cache when offline
-    e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone(); caches.open(SHELL_CACHE).then((c) => c.put("index.html", copy)); return res;
-    }).catch(() => caches.match("index.html", { ignoreSearch: true })));
+    // app page: the saved copy opens at once. A new version arrives through this file (sw.js), which the browser checks by itself, and the app then reloads.
+    e.respondWith(caches.open(SHELL_CACHE).then((c) => c.match("index.html")).then((hit) => hit || fetch(req)));
     return;
   }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => {

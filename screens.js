@@ -47,17 +47,18 @@
   function grid(list) {
     return '<div class="signs">' + list.map(function (s) { return '<button data-sign="' + s.id + '">' + s.svg + "<b>" + esc(s.ms) + "</b><span>" + esc(s.en) + "</span></button>"; }).join("") + "</div>";
   }
+  var drawn = "";
   function renderSigns() {
+    var now = group + "|" + $("#sgSearch").value; if (now === drawn) return; drawn = now;       // 92 drawings: only when something changed
     $("#sgBar").innerHTML = [["all", "All"]].concat(GROUPS).map(function (g) { return '<button data-g="' + g[0] + '" class="' + (g[0] === group ? "on" : "") + '" aria-pressed="' + (g[0] === group) + '">' + g[1] + "</button>"; }).join("");
     var q = norm($("#sgSearch").value), html = "";
     $("#sgBar").classList.toggle("hide", !!q);
     if (q) {
       var hit = SIGNS.filter(function (s) { return norm(s.ms + " " + s.en + " " + s.where).indexOf(q) >= 0; });
-      html = hit.length ? '<div style="height:18px"></div>' + grid(hit) : '<div class="empty"><b>No drawing for this sign yet</b>The translator may still know the words.<div class="row" style="margin-top:12px"><button class="btn pri" data-try="' + esc($("#sgSearch").value) + '">Translate it</button></div></div>';
+      html = hit.length ? '<div class="card">' + grid(hit) + "</div>" : '<div class="card empty"><b>No drawing for this sign yet</b>The translator may still know the words.<div class="row" style="margin-top:12px"><button class="btn pri" data-try="' + esc($("#sgSearch").value) + '">Translate it</button></div></div>';
     } else GROUPS.forEach(function (g) {
       if (group !== "all" && group !== g[0]) return;
-      if (group === "all") html += '<p class="lbl" style="margin-top:12px">' + g[1] + "</p>";
-      html += grid(SIGNS.filter(function (s) { return s.g === g[0]; }));
+      html += '<div class="card far"><p class="lbl">' + g[1] + "</p>" + grid(SIGNS.filter(function (s) { return s.g === g[0]; })) + "</div>";
     });
     $("#sgList").innerHTML = html;
   }
@@ -74,8 +75,8 @@
     var s = sign(id); if (!s) return;
     var p = parts(s.ms), q = norm(s.ms).split(" ")[0];
     var like = SIGNS.filter(function (x) { return x !== s && norm(x.ms).split(" ").indexOf(q) >= 0; }).slice(0, 4);
-    $("#v-sign").innerHTML = s.svg.replace('class="sg"', 'class="sg sgbig"') + '<div class="big" lang="ms" style="font-size:28px">' + esc(s.ms) + '</div><div class="rough">' + esc(s.en) + "</div>" + A.sayShow(s.ms, s.en) +
-      '<div class="card" style="margin-top:22px"><p class="lbl">What to do</p>' + esc(s.act) + '</div><div class="card"><p class="lbl">Where you see it</p>' + esc(s.where) + "</div>" +
+    $("#v-sign").innerHTML = '<div class="card">' + s.svg.replace('class="sg"', 'class="sg sgbig"') + '<div class="big" lang="ms" style="font-size:28px">' + esc(s.ms) + '</div><div class="rough">' + esc(s.en) + "</div>" + A.sayShow(s.ms, s.en) +
+      '</div><div class="card"><p class="lbl">What to do</p>' + esc(s.act) + '</div><div class="card"><p class="lbl">Where you see it</p>' + esc(s.where) + "</div>" +
       (p.length > 1 ? '<div class="card"><p class="lbl">Word by word</p><div class="chips">' + p.map(function (x) { return '<button class="chip" data-try="' + esc(x[0]) + '"><small>' + esc(x[0]) + "</small><b>" + esc(x[1]) + "</b></button>"; }).join("") + "</div></div>" : "") +
       (like.length ? '<div class="card"><p class="lbl">Signs like this</p>' + grid(like) + "</div>" : "");
     if ($("#v-sign").classList.contains("on")) { window.scrollTo(0, 0); return; }     // from "Signs like this": same page, one Back
@@ -85,7 +86,12 @@
   /* ---------- daily practice ---------- */
   var st = Object.assign({ cards: {}, days: [], extra: {}, now: null }, A.store.get("prac", {})), q = null, chosen = -1;
   function save() { A.store.set("prac", st); }
+  var made = {};                              // the list is long: made once, and again when your words change
   function items() {
+    var key = JSON.stringify(A.store.get("lookups", [])); if (made.engine === A.engine() && made.key === key) return made.list;
+    made = { engine: A.engine(), key: key, list: makeItems() }; return made.list;
+  }
+  function makeItems() {
     var list = P.pool(A.builtIn.concat(A.mine().map(function (m) { return Object.assign({ source: "mine", phrase: String(m.cat || "").indexOf("p:") === 0 }, m); }), A.team()));
     var have = {}; list.forEach(function (x) { have[x.ms] = 1; });
     Object.keys(st.extra).map(function (k) { return st.extra[k]; }).concat(A.store.get("lookups", [])).forEach(function (x) { if (!have[x.ms]) { have[x.ms] = 1; list.push(x); } });
@@ -120,14 +126,14 @@
         (it.note ? '<div class="where">' + esc(it.note) + "</div>" : "") + (it.ex ? '<div class="where"><b>' + esc(it.ex.split(" = ")[0]) + "</b> " + esc(it.ex.split(" = ")[1] || "") + "</div>" : "") + "</div>" +
         '<div class="row" style="margin-top:14px;flex-wrap:nowrap"><button class="btn" data-say="' + esc(it.ms) + '">' + A.ICON.speak + 'Listen</button><button class="btn pri" id="pcNext" style="flex:1;justify-content:center">Next</button></div>';
     }
-    box.innerHTML = h;
+    box.innerHTML = '<div class="card">' + h + "</div>";
   }
   function finished(all) {
     var n = st.now, keys = Object.keys(st.cards), known = keys.filter(function (k) { return st.cards[k].step >= 4; }).length, run = P.streak(st.days, n.d);
-    $("#v-practice").innerHTML = '<div class="big" style="font-size:30px">Done for today</div><p style="margin-top:0">' + (n.ids.length - n.missed.length) + " of " + n.ids.length + " right the first time. " +
+    $("#v-practice").innerHTML = '<div class="card"><div class="big" style="font-size:30px">Done for today</div><p style="margin-top:0">' + (n.ids.length - n.missed.length) + " of " + n.ids.length + " right the first time. " +
       (run > 1 ? run + " days in a row. " : "") + (n.missed.length ? "The ones you missed come back tomorrow." : "They come back in a few days to check that you still know them.") + "</p>" +
       '<div class="list" style="margin:18px 0">' + n.ids.map(function (m) { var x = find(all, m); return '<div class="it"><div class="tx"><div class="ms">' + esc(x.ms) + '</div><div class="en">' + esc(x.en) + '</div></div><button class="icon" data-say="' + esc(x.ms) + '" aria-label="Listen">' + A.ICON.speak + "</button></div>"; }).join("") + "</div>" +
-      '<button class="btn pri wide" id="pcMore">Practise five more</button><p class="mute" style="margin-top:16px">' + (keys.length - known) + " words in progress, " + known + " known well. Words you look up in the translator are asked first.</p>";
+      '<button class="btn pri wide" id="pcMore">Practise five more</button><p class="mute" style="margin-top:16px">' + (keys.length - known) + " words in progress, " + known + " known well. Words you look up in the translator are asked first.</p></div>";
   }
   A.onShow("practice", function () { if (chosen < 0) q = null; renderPractice(); });
   $("#v-practice").addEventListener("click", function (ev) {

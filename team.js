@@ -1,6 +1,7 @@
 /* BM Translator - screens for the optional account: sign in, team words, AI translation (uses BMApp from app.js and cloud.js) */
 (function () {
   "use strict";
+  var AI_ON = false;                       // AI translation is paused (cost). To bring it back: see "AI translation" in README.md
   var A = window.BMApp; if (!A) return;      // blocked inside a frame
   var $ = function (s) { return document.querySelector(s); }, esc = A.esc, norm = BMEngine.norm;
   var cloud = window.BMCloud.make({ fetch: window.fetch.bind(window), store: A.store });
@@ -30,7 +31,7 @@
     $("#tmNote").textContent = note; $("#tmNote").classList.toggle("hide", !note);
     if (!on) return;
     $("#tmWho").textContent = (state.me && state.me.name) || cloud.session().email;
-    $("#tmLimit").textContent = state.ai ? state.ai.used + " of " + state.ai.per_day + " AI translations used today." : "";
+    $("#tmLimit").textContent = AI_ON && state.ai ? state.ai.used + " of " + state.ai.per_day + " AI translations used today." : "";
     $("#tmCount").textContent = state.words.length;
     var q = norm($("#tmSearch").value), list = state.words.filter(function (w) { return !q || norm(w.ms + " " + w.en + " " + w.note).indexOf(q) >= 0; });
     $("#tmList").innerHTML = list.length ? list.map(function (w) {
@@ -107,7 +108,7 @@
   }
   function aiCard(err) {
     var box = $("#aiCard"), t = A.current(); if (!box) return;
-    if (!t.text || t.solo) { box.innerHTML = ""; return; }
+    if (!AI_ON || !t.text || t.solo) { box.innerHTML = ""; return; }
     if (!cloud.session()) {
       box.innerHTML = t.text.length < 60 ? "" : '<div class="card"><p class="lbl">Letter or long message?</p><p style="margin:0 0 10px">Sign in with your QS CRM account for a full AI translation that also says what you need to do.</p><button class="btn" data-team="1">Sign in</button></div>';
       return;

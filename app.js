@@ -28,6 +28,7 @@
     edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
     del: '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>',
     show: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10h10M9 14h6"/></svg>',
+    team: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.9.9 3 2.8 3 5.4"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
   };
 
@@ -39,13 +40,15 @@
   var dir = store.get("dir", "ms-en");
   var fav = new Set(store.get("fav", []));
   var hist = store.get("hist", []);
-  var engine, team = [];      // team: words shared by the team, filled by team.js when signed in
+  var engine, dictOn = false, team = store.get("session", null) ? (store.get("team", {}).words || []) : [];      // team: words shared by the team, filled by team.js when signed in
   function rebuild() {
     engine = new BMEngine.Engine(mine.map(function (m) {
       return { id: m.id, ms: m.ms, en: m.en, note: m.note || "", cat: m.cat || "gen", phrase: String(m.cat || "").indexOf("p:") === 0, source: "mine" };
-    }).concat(teamEntries(), builtIn)).loadDict(window.BM_DICT);
+    }).concat(teamEntries(), builtIn));
+    if (dictOn) engine.loadDict(window.BM_DICT);
   }
   function teamEntries() { return team.map(function (w) { return { id: "t" + w.id, ms: w.ms, en: w.en, note: w.note || "", ex: w.example || "", cat: "gen", phrase: false, source: "mine", team: true }; }); }
+  function dictLoad() { if (dictOn) return; dictOn = true; engine.loadDict(window.BM_DICT); }
   rebuild();
   function saveSettings() { store.set("settings", settings); }
   function favKey(e) { return e.ms + "|" + e.en; }
@@ -108,7 +111,6 @@
   $("#backBtn").addEventListener("click", back);
   $("#gearBtn").addEventListener("click", function () { openPage("settings"); });
   $("#camBtn").addEventListener("click", function () { openPage("scan"); });
-  $("#signBtn").addEventListener("click", function () { showView("signs"); });
 
   /* ---------- online status ---------- */
   function netUI() {
@@ -166,9 +168,12 @@
     if (r.phrase) return r.dir === "ms-en" ? r.phrase.en : r.phrase.ms.split(/\s*\/\s*/)[0];
     return r.rough.replace(/\[|\]/g, "");
   }
+  var GROWS = !!(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"));
   function fitSrc() {                       // as tall as the text, no more
     var none = !src.value.trim();
-    src.style.height = none ? "" : "0px"; src.classList.toggle("fit", !none);
+    src.classList.toggle("fit", !none);
+    if (GROWS) return;                      // the browser does it by itself, without a second layout
+    src.style.height = none ? "" : "0px";
     if (!none) src.style.height = Math.min(src.scrollHeight, 260) + "px";
   }
   function doTranslate() {
@@ -176,11 +181,11 @@
     store.set("draft", text);
     var box = $("#result");
     selChip = -1;
-    if (!text.trim()) forced = false;
+    if (!text.trim()) forced = false; else dictLoad();
     cur = forced ? dir : engine.detect(text, dir);
     dirUI();
     var none = !text.trim();
-    $("#home").classList.toggle("hide", !none); $("#dirRow").classList.toggle("hide", none);
+    $("#home").classList.toggle("hide", !none); $("#v-translate").classList.toggle("has", !none); $("#dirRow").classList.toggle("hide", none);
     $("#clearBtn").classList.toggle("hide", none); $("#pasteBtn").classList.toggle("hide", !none);
     fitSrc();
     if (none) { lastResult = null; soloWord = false; box.innerHTML = ""; return; }
@@ -192,8 +197,11 @@
     // one word or one set term: show it as a dictionary card
     var solo = r.tokens.length === 1 && r.tokens[0].known && r.tokens[0].alts.length ? r.tokens[0] : null;
     soloWord = !!solo;
-    var ai = '<div id="aiCard"></div>', far = r.tokens.length > 12;      // a letter: the full translation comes before the word-by-word part
-    if (far) h += ai;
+    var ai = '<div id="aiCard"></div>', far = r.tokens.length > 12;      // a letter: full translations come before the word-by-word part
+    var gUrl = "https://translate.google.com/?sl=" + (toMs ? "en" : "ms") + "&tl=" + (toMs ? "ms" : "en") + "&text=" + encodeURIComponent(text) + "&op=translate";
+    var online = '<div class="card"><p class="lbl">Free online translation</p><div class="row"><button class="btn" id="onlineBtn">Translate online</button>' +
+      '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
+    if (far) h += ai + online;
     if (solo) { h += wordCard(solo, toMs); r.phrase = null; r.out = solo.gloss; }
     if (r.phrase) {
       var main = toMs ? r.phrase.ms.split(/\s*\/\s*/)[0] : r.phrase.en;
@@ -221,9 +229,7 @@
       }).join("") + "</div></div>";
     }
     if (!far) h += ai;
-    var gUrl = "https://translate.google.com/?sl=" + (toMs ? "en" : "ms") + "&tl=" + (toMs ? "ms" : "en") + "&text=" + encodeURIComponent(text) + "&op=translate";
-    h += '<div class="card"><p class="lbl">Free online translation</p><div class="row"><button class="btn" id="onlineBtn">Translate online</button>' +
-      '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
+    if (!far) h += online;
     box.innerHTML = h;
     netUI(); if (hooks.result) hooks.result();
     // a single unknown word: open its help straight away
@@ -282,7 +288,7 @@
     }).join("") + "</div></div>";
     return h;
   }
-  src.addEventListener("input", debounce(doTranslate, 220));
+  src.addEventListener("input", debounce(doTranslate, 90));
 
   $("#result").addEventListener("click", function (ev) {
     var t = ev.target.closest("[data-say],[data-copy],[data-use],[data-fav],.chip,[data-add],[data-fix]");
@@ -626,10 +632,10 @@
   function catName(k) { return k === "fav" ? "Saved" : CATS[k].replace(/^Phrases - /, "").replace(/^./, function (c) { return c.toUpperCase(); }); }
   function renderTiles() {
     var n = {}; engine.entries.forEach(function (e) { n[e.cat] = (n[e.cat] || 0) + 1; });
-    var tile = function (attr, name, small, y) { return '<button class="tile' + (y ? " y" : "") + '" ' + attr + ">" + esc(name) + "<small>" + small + "</small></button>"; };
-    $("#pbTiles").innerHTML = '<div class="tiles">' + tile('data-c="fav"', "Saved", fav.size + " starred", 1) + tile('data-page="mine"', "My words", mine.length + " added by you", 1) +
-      tile('data-page="team"', "Team words", team.length ? team.length + " shared" : "shared list, sign in", 1) +
-      tile('data-page="jawi"', "Jawi reading help", "letters and sign words", 1) + "</div>" + TILES.map(function (g) {
+    var tile = function (attr, name, small, icon) { return '<button class="tile' + (icon ? " y" : "") + '" ' + attr + ">" + (icon ? "<i>" + icon + "</i>" : "") + "<span>" + esc(name) + "</span><small>" + small + "</small></button>"; };
+    $("#pbTiles").innerHTML = '<div class="tiles top4">' + tile('data-c="fav"', "Saved", fav.size + " starred", ICON.star) + tile('data-page="mine"', "My words", mine.length + " added by you", ICON.edit) +
+      tile('data-page="team"', "Team words", team.length ? team.length + " shared" : "shared list, sign in", ICON.team) +
+      tile('data-page="jawi"', "Jawi reading help", "letters and sign words", '<b class="jw">ج</b>') + "</div>" + TILES.map(function (g) {
         return '<p class="lbl">' + g[0] + '</p><div class="tiles">' + g[1].map(function (k) { return tile('data-c="' + k + '"', catName(k), n[k] || 0); }).join("") + "</div>";
       }).join("");
   }
@@ -880,10 +886,12 @@
   dirUI(); netUI(); renderHist();
   src.value = store.get("draft", "");
   doTranslate();
+  if (window.matchMedia && matchMedia("(min-width:900px) and (hover:hover)").matches && !/^(signs|practice|phrases)$/.test(store.get("tab", ""))) src.focus();      // laptop: type at once
+  setTimeout(dictLoad, 300);          // the general dictionary is large: show the screen first
   // for screens.js and team.js
   window.BMApp = {
     engine: function () { return engine; }, builtIn: builtIn, mine: function () { return mine; }, team: teamEntries,
-    setTeam: function (w) { if (!team.length && !w.length) return; team = w; rebuild(); if (src.value.trim()) doTranslate(); if (tab === "phrases" && !layers.length) renderPhrases(true); },
+    setTeam: function (w) { if (JSON.stringify(w) === JSON.stringify(team)) return; team = w; rebuild(); if (src.value.trim()) doTranslate(); if (tab === "phrases" && !layers.length) renderPhrases(true); },
     current: function () { return { text: src.value.trim(), dir: cur, solo: soloWord }; }, onResult: function (fn) { hooks.result = fn; }, remember: remember, speak: speak, esc: esc, store: store, toast: toast, ICON: ICON, sayShow: sayShow, plate: plate,
     onShow: function (v, fn) { hooks[v] = fn; }, openPage: openPage, pushLayer: pushLayer, back: back, showView: showView, setTitle: setTitle,
     translate: function (t) { showView("translate"); src.value = t; forced = false; doTranslate(); },
