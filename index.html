@@ -75,6 +75,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .info ul{margin:6px 0 0;padding-left:18px}
 .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#E6ECF2;color:var(--navy);margin:2px 4px 2px 0}
 .tag.br{background:#FFF6B8;color:#6B5B00}
+.tag.dict{background:#ECE9F6;color:#4A3F7A}
+.note{background:#FFF8D6;border:1px solid #EFDD82;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.where{font-size:14px;color:var(--mute);margin-top:4px}
+.exm{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px}
+.exm .icon{background:#fff}
 .tag.mine{background:var(--greenbg);color:var(--green)}
 .list .it{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .list .it:first-child{border-top:0}
@@ -123,7 +128,7 @@ footer.brand a{color:var(--navy)}
 <body>
 <header>
   <div class="logo">BM</div>
-  <div><h1>BM Translator<small>Bahasa Brunei &middot; English &middot; <button id="btnVer" class="ver" title="What's new">v1.1.0</button></small></h1></div>
+  <div><h1>BM Translator<small>Bahasa Brunei &middot; English &middot; <button id="btnVer" class="ver" title="What's new">v1.2.0</button></small></h1></div>
   <div class="sp"></div>
   <button id="installBtn">Install</button>
   <div id="net" class="pill"><i></i><span>Online</span></div>
@@ -202,7 +207,7 @@ footer.brand a{color:var(--navy)}
 
 <!-- PHRASES -->
 <section class="view" id="v-phrases">
-  <input type="search" id="pbSearch" placeholder="Search Malay or English (e.g. beam, bocor, invoice)">
+  <input type="search" id="pbSearch" placeholder="Search Malay or English (e.g. awas, beam, parking)">
   <div class="catbar" id="catBar" style="margin-top:10px"></div>
   <div class="card list" id="pbList"></div>
   <div style="text-align:center"><button class="btn hide" id="pbMore">Show more</button></div>
@@ -272,9 +277,9 @@ footer.brand a{color:var(--navy)}
     <div class="row"><button class="btn" id="clrHist">Clear recent translations</button></div>
     <p class="mute" id="storeInfo"></p>
   </div>
-  <p class="foot">BM Translator v<span id="ver"></span> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> built-in entries &middot; offline glossary is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
+  <p class="foot">BM Translator v<span id="ver"></span> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a> &middot; <span id="glossCount"></span> Brunei entries &middot; general dictionary from Wordnet Bahasa and Princeton WordNet (<a href="LICENSES-dictionary.txt">licences</a>) &middot; the offline result is a guide, not a certified translation - confirm contract wording with a native speaker.</p>
 </section>
-  <footer class="brand">BM Translator <b id="brandVer">v1.1.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a></footer>
+  <footer class="brand">BM Translator <b id="brandVer">v1.2.0</b> &middot; Powered by <a href="https://darkwizlab.com" target="_blank" rel="noopener noreferrer">DarkwizLab.com</a></footer>
 </main>
 <div id="verModal" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="verTitle">
   <div class="sheet">
@@ -294,6 +299,7 @@ footer.brand a{color:var(--navy)}
 <div id="toast"></div>
 
 <script src="data.js"></script>
+<script src="dict.js"></script>
 <script src="engine.js"></script>
 <script src="version.js"></script>
 <script src="app.js"></script>

@@ -2,7 +2,8 @@
 global.window = {};
 require('../data.js');
 const { Engine, parse, cleanOCR } = require('../engine.js');
-const E = new Engine(parse(window.BM_DATA));
+require('../dict.js');
+const E = new Engine(parse(window.BM_DATA)).loadDict(window.BM_DICT);
 let fail = 0, n = 0;
 const eq = (name, got, want) => { n++; if (got !== want) { fail++; console.error(`FAIL ${name}\n   got:  ${got}\n   want: ${want}`); } };
 const has = (name, got, part) => { n++; if (!String(got).includes(part)) { fail++; console.error(`FAIL ${name}\n   got:  ${got}\n   missing: ${part}`); } };
@@ -26,6 +27,31 @@ const E2 = new Engine([{ ms: 'rasuk', en: 'floor beam (my term)', note: '', cat:
 eq('mine first', E2.msToEn('rasuk').tokens[0].entry.source, 'mine');
 // search
 eq('search beam', E.search('beam')[0].ms, 'rasuk');
+
+// road signs and daily words must be known (v1.2.0)
+const g = (t, d) => { const r = E.translate(t, d || 'ms-en'); return r.phrase ? (d === 'en-ms' ? r.phrase.ms : r.phrase.en) : r.rough; };
+eq('awas', g('AWAS'), 'caution'); eq('perlahan', g('Perlahan'), 'slow'); eq('perlahan-lahan', g('perlahan-lahan'), 'slow');
+eq('sign: give way', g('Beri Laluan'), 'give way'); eq('sign: speed', g('KURANGKAN LAJU'), 'reduce speed');
+eq('sign: parking', g('Dilarang meletak kenderaan'), 'no parking');
+eq('two signs', g('Awas! Kerja jalan raya di hadapan. Sila ikut lencongan.'), 'caution road works ahead please follow the diversion');
+// language is recognised whatever direction is set
+eq('detect awas', E.detect('awas', 'en-ms'), 'ms-en'); eq('detect english', E.detect('where is the cement', 'ms-en'), 'en-ms');
+eq('detect keeps choice', E.detect('bank', 'en-ms'), 'en-ms'); eq('detect unknown', E.detect('zzqx', 'en-ms'), 'en-ms');
+// root-word mistakes that were live in v1.1.0
+eq('pekerjaan', g('pekerjaan'), 'job'); eq('berikan', g('berikan'), 'give'); eq('seluar', g('seluar'), 'trousers');
+eq('setelah', g('setelah'), 'after'); eq('mengecat', g('mengecat'), 'paint'); eq('petani', g('petani'), 'farmer');
+eq('amount', g('1,200.50 ringgit'), '1,200.50 Brunei dollar');
+// english side
+eq('want to + verb', g('i want to buy cement', 'en-ms'), 'saya mahu beli simen'); eq('this house', g('this house', 'en-ms'), 'rumah ini');
+eq('light', g('light', 'en-ms'), 'lampu'); eq('went', E.enToMs('he went').rough, 'dia pergi'); eq('my big red car', g('my big red car', 'en-ms'), 'kereta besar merah saya');
+// spelling help, general dictionary, signs that use a word
+eq('near', E.msToEn('perlahn').tokens[0].near[0], 'perlahan');
+eq('dictionary layer', E.msToEn('petani').tokens[0].entry.source, 'dict');
+eq('mine beats dictionary', new Engine([{ ms: 'petani', en: 'my farmer', note: '', cat: 'gen', source: 'mine' }]).loadDict(window.BM_DICT).msToEn('petani').rough, 'my farmer');
+eq('seen in', E.seenIn('awas', 'ms').every(e => /awas/i.test(e.ms)) && E.seenIn('awas', 'ms').length, 6);
+// data file: every line has a known group, both languages, and examples written "Malay = English"
+const badLines = parse(window.BM_DATA).filter(e => !window.BM_CATS[e.cat] || !e.ms || !e.en || (e.ex && e.ex.split(' = ').length !== 2));
+eq('data.js lines', badLines.map(e => e.ms).join(', '), '');
 
 // scanner clean-up
 const L = (c, ws) => ({ confidence: c, text: ws.map(w => w[0]).join(' '), words: ws.map(w => ({ text: w[0], confidence: w[1] })) });

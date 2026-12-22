@@ -42,7 +42,7 @@
   function rebuild() {
     engine = new BMEngine.Engine(mine.map(function (m) {
       return { id: m.id, ms: m.ms, en: m.en, note: m.note || "", cat: m.cat || "gen", phrase: String(m.cat || "").indexOf("p:") === 0, source: "mine" };
-    }).concat(builtIn));
+    }).concat(builtIn)).loadDict(window.BM_DICT);
   }
   rebuild();
   function saveSettings() { store.set("settings", settings); }
@@ -50,7 +50,8 @@
   function catTag(e) {
     var t = "";
     if (e.source === "mine") t += '<span class="tag mine">My word</span>';
-    if (e.cat === "brunei" || /brunei/i.test(e.note)) t += '<span class="tag br">Brunei</span>';
+    if (e.source === "dict") return '<span class="tag dict">General dictionary</span>';
+    if (e.cat === "brunei" || e.cat === "p:brunei" || /= Brunei|\(Brunei\)|^Brunei([;:]|$)/.test(e.note)) t += '<span class="tag br">Brunei</span>';
     if (CATS[e.cat] && e.cat !== "brunei") t += '<span class="tag">' + esc(CATS[e.cat].replace(/^Phrases - /, "")) + "</span>";
     return t;
   }
@@ -107,15 +108,17 @@
 
   /* ---------- translate ---------- */
   var src = $("#src");
+  var cur = dir;            // direction used for the text on screen: "dir" is what you chose, "cur" can differ when the language is recognised
+  var forced = false;       // set by the swap button: no recognising until the box is emptied
   function dirUI() {
-    var ms = dir === "ms-en";
+    var ms = cur === "ms-en";
     $("#dirFrom").textContent = ms ? "Malay" : "English";
     $("#dirTo").textContent = ms ? "English" : "Malay";
     src.placeholder = ms ? "Type, paste or speak Malay..." : "Type, paste or speak English...";
   }
   $("#swapBtn").addEventListener("click", function () {
-    dir = dir === "ms-en" ? "en-ms" : "ms-en"; store.set("dir", dir); dirUI();
-    if (lastResult && lastResult.phrase) src.value = lastResult.out;
+    dir = cur === "ms-en" ? "en-ms" : "ms-en"; store.set("dir", dir); forced = true;
+    if (lastResult && lastResult.phrase) { src.value = lastResult.out; }
     doTranslate();
   });
 
@@ -129,16 +132,23 @@
     store.set("draft", text);
     var box = $("#result");
     selChip = -1;
+    if (!text.trim()) forced = false;
+    cur = forced ? dir : engine.detect(text, dir);
+    dirUI();
     if (!text.trim()) {
       lastResult = null;
-      box.innerHTML = '<div class="card empty"><b>Type, speak or scan</b>Works offline from the built-in glossary of ' + engine.entries.length +
-        ' words and phrases. Use <i>Online</i> for full sentences when you have data.</div>';
+      box.innerHTML = '<div class="card empty"><b>Type, speak or scan</b>Malay or English, the app works out which. Offline: ' + engine.entries.length.toLocaleString("en") +
+        ' Brunei words, signs and phrases, plus a general dictionary of ' + (engine.dict.ms.size + engine.dict.en.size).toLocaleString("en") + ' more.</div>';
       return;
     }
-    var r = engine.translate(text, dir);
+    var r = engine.translate(text, cur);
     lastResult = r; r.out = outText(r);
-    var toMs = dir === "en-ms";
+    var toMs = cur === "en-ms";
     var h = "";
+    if (cur !== dir) h += '<div class="note">This looks like <b>' + (toMs ? "English" : "Malay") + "</b>, so it was translated to " + (toMs ? "Malay" : "English") + ". Tap the yellow arrows to change.</div>";
+    // one word or one set term: show it as a dictionary card
+    var solo = r.tokens.length === 1 && r.tokens[0].known && r.tokens[0].alts.length ? r.tokens[0] : null;
+    if (solo) { h += wordCard(solo, toMs); r.phrase = null; r.out = solo.gloss; }
     if (r.phrase) {
       var main = toMs ? r.phrase.ms.split(/\s*\/\s*/)[0] : r.phrase.en;
       h += '<div class="card match"><p class="lbl">Phrasebook match</p><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1"><div class="big">' + esc(main) + "</div>" +
@@ -151,16 +161,16 @@
     var chips = r.tokens.map(function (t, i) {
       return '<button class="chip' + (t.known ? "" : " unk") + '" data-i="' + i + '"><small>' + esc(t.src) + "</small><b>" + esc(t.known ? t.gloss : "?") + "</b></button>";
     }).join("");
-    h += '<div class="card"><p class="lbl">' + (r.phrase ? "Word by word" : "Quick meaning &middot; offline") + "</p>";
-    if (!r.phrase) {
+    if (!solo) h += '<div class="card"><p class="lbl">' + (r.phrase ? "Word by word" : "Quick meaning &middot; offline") + "</p>";
+    if (!r.phrase && !solo) {
       h += '<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="rough" style="flex:1">' + esc(r.rough).replace(/\[([^\]]+)\]/g, '<span style="color:var(--red)">[$1]</span>') + "</div>" +
         (toMs ? '<button class="icon" data-say="' + esc(r.out) + '" aria-label="Listen">' + ICON.speak + "</button>" : "") +
         '<button class="icon" data-copy="' + esc(r.out) + '" aria-label="Copy">' + ICON.copy + "</button></div>";
       h += '<p class="mute" style="margin:6px 0 4px">' + (r.tokens.length > 2 ? "Word-by-word guide - grammar is not rearranged. " : "") +
-        (unknown ? unknown + " word" + (unknown > 1 ? "s" : "") + " not in the glossary (red) - tap to add, or use Online below." : "All words found (" + known + ").") + "</p>";
+        (unknown ? unknown + " word" + (unknown > 1 ? "s" : "") + " not known (red) - tap for spelling help or to add, or use Online below." : "All words found (" + known + ").") + "</p>";
     }
-    h += '<div class="chips">' + chips + '</div><div id="chipInfo"></div></div>';
-    if (r.similar.length) {
+    if (!solo) h += '<div class="chips">' + chips + '</div><div id="chipInfo"></div></div>';
+    if (r.similar.length && !solo) {
       h += '<div class="card"><p class="lbl">Similar phrases</p><div class="list">' + r.similar.map(function (e) {
         return '<div class="it" data-use="' + esc(toMs ? e.en : e.ms) + '" style="cursor:pointer"><div class="tx"><div class="ms">' + esc(e.ms) + '</div><div class="en">' + esc(e.en) + "</div></div>" +
           '<div class="acts"><button class="icon" data-say="' + esc(e.ms) + '">' + ICON.speak + "</button></div></div>";
@@ -171,18 +181,51 @@
       '<a class="btn" href="' + gUrl + '" target="_blank" rel="noopener">Open in Google Translate</a></div><div id="onlineOut" style="margin-top:8px"></div></div>';
     box.innerHTML = h;
     netUI();
+    // a single unknown word: open its help straight away
+    if (r.tokens.length === 1 && !r.tokens[0].known) showChip(0);
     $("#onlineBtn").addEventListener("click", onlineTranslate);
     saveHistSoon();
+  }
+  // full entry for one word: every meaning, where you see it, an example, and signs that use it
+  function noteHTML(e) {
+    var x = "";
+    if (e.note) x += '<div class="where">' + esc(e.note) + "</div>";
+    if (e.ex) { var p = e.ex.split(" = "); x += '<div class="exm"><button class="icon" data-say="' + esc(p[0]) + '" aria-label="Listen to the example">' + ICON.speak + "</button><div><b>" + esc(p[0]) + "</b><br>" + esc(p.slice(1).join(" = ")) + "</div></div>"; }
+    return x;
+  }
+  function wordCard(t, toMs) {
+    var e0 = t.entry, head = toMs ? e0.ms : t.src, main = toMs ? e0.ms.split(/\s*\/\s*/)[0] : e0.en;
+    var h = '<div class="card match"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0">' +
+      '<div class="mute">' + esc(toMs ? t.src : head) + '</div><div class="big">' + esc(toMs ? e0.ms : main) + "</div>" +
+      (t.root && !toMs && t.root !== t.src ? '<div class="mute">from the root word <b>' + esc(t.root) + "</b></div>" : "") +
+      (t.tags.length ? "<div>" + t.tags.map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") + "</div>" : "") +
+      "<div>" + catTag(e0) + "</div></div>" +
+      '<button class="icon" data-say="' + esc(toMs ? main : t.src) + '" aria-label="Listen">' + ICON.speak + "</button>" +
+      '<button class="icon" data-copy="' + esc(main) + '" aria-label="Copy">' + ICON.copy + "</button></div>" + noteHTML(e0) + "</div>";
+    var more = t.alts.filter(function (e) { return e !== e0 && !(e.source === "dict" && e0.source === "dict"); });
+    var d = engine.dictEntry(t.src, toMs ? "en" : "ms"); if (d && e0.source !== "dict" && more.every(function (e) { return e.source !== "dict"; })) more.push(d);
+    if (more.length) h += '<div class="card"><p class="lbl">Other ' + (toMs ? "words" : "meanings") + '</p><div class="list">' + more.slice(0, 6).map(function (e) {
+      return '<div class="it"><div class="tx"><div class="ms">' + esc(e.ms) + '</div><div class="en">' + esc(e.en) + "</div>" + noteHTML(e) + "<div>" + catTag(e) + "</div></div></div>";
+    }).join("") + "</div></div>";
+    var seen = engine.seenIn(toMs ? main : (t.root || t.src), "ms", 6);
+    if (seen.length) h += '<div class="card"><p class="lbl">Signs and phrases with this word</p><div class="list">' + seen.map(function (e) {
+      return '<div class="it" data-use="' + esc(e.ms.split(/\s*\/\s*/)[0]) + '" style="cursor:pointer"><div class="tx"><div class="ms">' + esc(e.ms) + '</div><div class="en">' + esc(e.en) + "</div></div></div>";
+    }).join("") + "</div></div>";
+    return h;
   }
   src.addEventListener("input", debounce(doTranslate, 220));
 
   $("#result").addEventListener("click", function (ev) {
-    var t = ev.target.closest("[data-say],[data-copy],[data-use],.chip,[data-add]");
+    var t = ev.target.closest("[data-say],[data-copy],[data-use],.chip,[data-add],[data-fix]");
     if (!t) return;
     if (t.dataset.say != null) { speak(t.dataset.say.split(/\s*\/\s*/)[0], "ms"); return; }
     if (t.dataset.copy != null) { copy(t.dataset.copy); return; }
+    if (t.dataset.fix != null) {
+      var bad = t.dataset.bad.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      src.value = src.value.replace(new RegExp("(^|[^A-Za-z])" + bad + "(?![A-Za-z])", "i"), function (m, a) { return a + t.dataset.fix; }); doTranslate(); return;
+    }
     if (t.dataset.add != null) { prefillMine(t.dataset.add); return; }
-    if (t.dataset.use != null) { src.value = t.dataset.use; doTranslate(); window.scrollTo(0, 0); return; }
+    if (t.dataset.use != null) { src.value = t.dataset.use; forced = false; doTranslate(); window.scrollTo(0, 0); return; }
     if (t.classList.contains("chip")) showChip(+t.dataset.i);
   });
 
@@ -191,9 +234,10 @@
     $$(".chip", $("#result")).forEach(function (c) { c.classList.toggle("sel", +c.dataset.i === i && selChip !== i); });
     if (selChip === i) { selChip = -1; info.innerHTML = ""; return; }
     selChip = i;
-    var t = lastResult.tokens[i], toMs = dir === "en-ms", h = '<div class="info">';
+    var t = lastResult.tokens[i], toMs = cur === "en-ms", h = '<div class="info">';
     if (!t.known) {
-      h += "<b>" + esc(t.src) + "</b> is not in the glossary yet." +
+      h += "<b>" + esc(t.src) + "</b> is not in the dictionary." +
+        (t.near && t.near.length ? '<div class="row" style="margin-top:8px"><span>Did you mean</span>' + t.near.map(function (x) { return '<button class="btn sm yel" data-fix="' + esc(x) + '" data-bad="' + esc(t.src) + '">' + esc(x) + "</button>"; }).join("") + "</div>" : "") +
         '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-add="' + esc(t.src) + '">' + ICON.plus + 'Add to My words</button></div>';
     } else {
       h += "<b>" + esc(t.src) + "</b>";
@@ -201,7 +245,7 @@
       if (t.tags.length) h += "<div>" + t.tags.map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") + "</div>";
       if (t.alts.length) {
         h += "<ul>" + t.alts.slice(0, 6).map(function (e) {
-          return "<li><b>" + esc(e.ms) + "</b> = " + esc(e.en) + (e.note ? ' <span class="mute">(' + esc(e.note) + ")</span>" : "") + " " + catTag(e) + "</li>";
+          return "<li><b>" + esc(e.ms) + "</b> = " + esc(e.en) + " " + catTag(e) + noteHTML(e) + "</li>";
         }).join("") + "</ul>";
         h += '<div class="row" style="margin-top:8px"><button class="btn sm" data-say="' + esc(t.alts[0].ms) + '">' + ICON.speak + "Listen</button></div>";
       }
@@ -224,13 +268,13 @@
     var out = $("#onlineOut"), btn = $("#onlineBtn");
     if (!navigator.onLine) { out.innerHTML = '<div class="warn">You are offline. The quick meaning above still works.</div>'; return; }
     btn.disabled = true; out.innerHTML = '<span class="mute">Translating...</span>';
-    var pair = dir === "ms-en" ? "ms|en" : "en|ms";
+    var used = cur, pair = cur === "ms-en" ? "ms|en" : "en|ms";
     var parts = chunks(text, 450), results = [];
     var run = function (k) {
       if (k >= parts.length) {
         var res = results.join(" ").replace(/\s+/g, " ").trim();
         out.innerHTML = '<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="rough" style="flex:1">' + esc(res) + "</div>" +
-          (dir === "en-ms" ? '<button class="icon" data-say="' + esc(res) + '">' + ICON.speak + "</button>" : "") +
+          (used === "en-ms" ? '<button class="icon" data-say="' + esc(res) + '">' + ICON.speak + "</button>" : "") +
           '<button class="icon" data-copy="' + esc(res) + '">' + ICON.copy + '</button></div><p class="mute" style="margin:6px 0 0">Machine translation (MyMemory). Check important wording.</p>';
         btn.disabled = false;
         var h0 = hist[0]; if (h0 && h0.t === text) { h0.o = res; store.set("hist", hist); }
@@ -254,7 +298,7 @@
   var saveHistSoon = debounce(function () {
     var t = src.value.trim(); if (t.length < 2) return;
     hist = hist.filter(function (h) { return h.t !== t; });
-    hist.unshift({ t: t, d: dir, o: lastResult ? lastResult.out : "", ts: Date.now() });
+    hist.unshift({ t: t, d: cur, o: lastResult ? lastResult.out : "", ts: Date.now() });
     hist = hist.slice(0, 40); store.set("hist", hist); renderHist();
   }, 1600);
   function renderHist() {
@@ -266,7 +310,7 @@
   }
   $("#histList").addEventListener("click", function (ev) {
     var it = ev.target.closest("[data-h]"); if (!it) return;
-    var h = hist[+it.dataset.h]; dir = h.d; store.set("dir", dir); dirUI(); src.value = h.t; doTranslate(); window.scrollTo(0, 0);
+    var h = hist[+it.dataset.h]; dir = h.d; store.set("dir", dir); forced = true; src.value = h.t; doTranslate(); window.scrollTo(0, 0);
   });
   $("#histClear").addEventListener("click", function () { hist = []; store.set("hist", hist); renderHist(); });
 
@@ -278,13 +322,13 @@
       try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed"); } ta.remove();
     }
   }
-  $("#clearBtn").addEventListener("click", function () { src.value = ""; doTranslate(); src.focus(); });
+  $("#clearBtn").addEventListener("click", function () { src.value = ""; forced = false; doTranslate(); src.focus(); });
   $("#pasteBtn").addEventListener("click", function () {
-    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { src.value = t; doTranslate(); }, function () { toast("Long-press the box and choose Paste"); });
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { src.value = t; forced = false; doTranslate(); }, function () { toast("Long-press the box and choose Paste"); });
     else toast("Long-press the box and choose Paste");
   });
   $("#sayBtn").addEventListener("click", function () {
-    if (dir === "ms-en") speak(src.value.trim(), "ms");
+    if (cur === "ms-en") speak(src.value.trim(), "ms");
     else if (lastResult) speak(lastResult.out, "ms");
   });
 
@@ -484,7 +528,7 @@
   $("#ocrOut").addEventListener("click", function (e) { if (e.target.id === "rawShow2") $("#rawBox2").classList.toggle("hide"); });
   function ocrSend(d) {
     var t = $("#ocrText").value.trim(); if (!t) return;
-    dir = d; store.set("dir", dir); dirUI(); src.value = t.replace(/\s*\n\s*/g, " "); showView("translate"); doTranslate();
+    dir = d; store.set("dir", dir); forced = true; src.value = t.replace(/\s*\n\s*/g, " "); showView("translate"); doTranslate();
   }
   $("#ocrToMs").addEventListener("click", function () { ocrSend("ms-en"); });
   $("#ocrToEn").addEventListener("click", function () { ocrSend("en-ms"); });
@@ -492,7 +536,7 @@
   $("#ocrLang").addEventListener("change", function () { if (photo) $("#cropHint").innerHTML = "Language changed. Tap <b>Read text</b> to read again."; });
 
   /* ---------- phrasebook ---------- */
-  var pbCat = store.get("pbCat", "phrases"), pbShown = 0, pbItems = [];
+  var pbCat = store.get("pbCat", "phrases"), pbShown = 0, pbItems = [], pbElse = false;
   function renderCats() {
     var cats = [["phrases", "All phrases"], ["fav", "★ Saved"], ["all", "Everything"]];
     Object.keys(CATS).forEach(function (k) { cats.push([k, CATS[k].replace(/^Phrases - /, "")]); });
@@ -503,9 +547,12 @@
     var q = $("#pbSearch").value;
     if (reset) {
       pbItems = pbCat === "fav" ? engine.search(q).filter(function (e) { return fav.has(favKey(e)); }) : engine.search(q, { cat: pbCat });
+      pbElse = !pbItems.length && !!q.trim();
+      if (pbElse) pbItems = engine.search(q, { cat: "all" });   // not in this group: look everywhere
     }
     var next = pbItems.slice(pbShown, pbShown + 80);
     var html = next.map(itemHTML).join("");
+    if (reset && pbElse && html) html = '<p class="mute" style="margin:0 0 6px">Nothing in this group. Found elsewhere:</p>' + html;
     if (reset) $("#pbList").innerHTML = html || '<div class="empty"><b>Nothing found</b>' + (pbCat === "fav" ? "Tap the star on any word or phrase to save it here." : "Try another word, or add it in My words.") + "</div>";
     else $("#pbList").insertAdjacentHTML("beforeend", html);
     pbShown += next.length;
@@ -514,7 +561,7 @@
   function itemHTML(e) {
     var k = favKey(e);
     return '<div class="it"><div class="tx"><div class="ms">' + esc(e.ms) + '</div><div class="en">' + esc(e.en) + "</div>" +
-      (e.note ? '<div class="nt">' + esc(e.note) + "</div>" : "") + "<div>" + catTag(e) + "</div></div>" +
+      noteHTML(e) + "<div>" + catTag(e) + "</div></div>" +
       '<div class="acts"><button class="icon" data-say="' + esc(e.ms) + '" aria-label="Listen">' + ICON.speak + "</button>" +
       '<button class="icon star' + (fav.has(k) ? " on" : "") + '" data-fav="' + esc(k) + '" aria-label="Save">' + ICON.star + "</button></div></div>";
   }
@@ -545,7 +592,7 @@
   function saveMine() { store.set("mine", mine); rebuild(); }
   function prefillMine(word) {
     showView("mine"); editId = null; formMode();
-    if (dir === "ms-en") { $("#mMs").value = word; $("#mEn").value = ""; $("#mEn").focus(); }
+    if (cur === "ms-en") { $("#mMs").value = word; $("#mEn").value = ""; $("#mEn").focus(); }
     else { $("#mEn").value = word; $("#mMs").value = ""; $("#mMs").focus(); }
   }
   function formMode() {
@@ -739,7 +786,7 @@
   /* ---------- start ---------- */
   $("#btnVer").textContent = "v" + VERSION; $("#brandVer").textContent = "v" + VERSION;
   $("#ver").textContent = VERSION;
-  $("#glossCount").textContent = builtIn.length;
+  $("#glossCount").textContent = builtIn.length.toLocaleString("en");
   dirUI(); netUI(); renderHist();
   src.value = store.get("draft", "");
   doTranslate();
